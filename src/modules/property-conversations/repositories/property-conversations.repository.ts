@@ -8,6 +8,8 @@ type PropertyChatGate = {
   propertyId: string;
   allowChat: boolean;
   ownerId: string;
+  publisherId: string | null;
+  publisherType: "OWNER" | "AGENT" | null;
 };
 
 const CONVERSATION_SELECT_FIELDS = `
@@ -35,6 +37,8 @@ const CONVERSATION_PRESENTATION_JOINS = `
     ON client_user.id = pc.client_id
   LEFT JOIN users internal_agent_user
     ON internal_agent_user.id = pc.internal_agent_id
+  LEFT JOIN users assigned_agent_user
+    ON assigned_agent_user.id = pc.assigned_agent_id
 `;
 
 const CONVERSATION_PRESENTATION_FIELDS = `
@@ -45,7 +49,9 @@ const CONVERSATION_PRESENTATION_FIELDS = `
   client_user.first_name AS client_first_name,
   client_user.last_name AS client_last_name,
   internal_agent_user.first_name AS internal_agent_first_name,
-  internal_agent_user.last_name AS internal_agent_last_name
+  internal_agent_user.last_name AS internal_agent_last_name,
+  assigned_agent_user.first_name AS assigned_agent_first_name,
+  assigned_agent_user.last_name AS assigned_agent_last_name
 `;
 
 export async function getPropertyChatGate(
@@ -55,11 +61,15 @@ export async function getPropertyChatGate(
     property_id: string;
     allow_chat: boolean | null;
     owner_id: string;
+    publisher_id: string | null;
+    publisher_type: "OWNER" | "AGENT" | null;
   }>(
     `
       SELECT
         p.id AS property_id,
         p.owner_id,
+        p.publisher_id,
+        p.publisher_type,
         COALESCE(pc.allow_chat, true) AS allow_chat
       FROM properties p
       LEFT JOIN property_commercialization pc
@@ -83,6 +93,8 @@ export async function getPropertyChatGate(
     propertyId: row.property_id,
     allowChat: row.allow_chat ?? true,
     ownerId: row.owner_id,
+    publisherId: row.publisher_id,
+    publisherType: row.publisher_type,
   };
 }
 
@@ -105,6 +117,8 @@ const CONVERSATION_RETURNING_FIELDS = `
 export async function upsertPropertyConversation(input: {
   propertyId: string;
   clientId: string;
+  /** Frozen agent publisher; null = Client ↔ Owner. Only set on INSERT. */
+  assignedAgentId: string | null;
 }): Promise<PropertyConversationRow> {
   const existing = await db.query<{ id: string }>(
     `
@@ -138,12 +152,13 @@ export async function upsertPropertyConversation(input: {
         property_id,
         conversation_type,
         client_id,
+        assigned_agent_id,
         status
       )
-      VALUES ($1, 'PROPERTY_CLIENT', $2, 'OPEN')
+      VALUES ($1, 'PROPERTY_CLIENT', $2, $3, 'OPEN')
       RETURNING ${CONVERSATION_RETURNING_FIELDS}
     `,
-    [input.propertyId, input.clientId],
+    [input.propertyId, input.clientId, input.assignedAgentId],
   );
 
   return result.rows[0];

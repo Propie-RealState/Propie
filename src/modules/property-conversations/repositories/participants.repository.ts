@@ -2,12 +2,13 @@ import { db } from "@/database/client";
 
 import type { PropertyConversationRow } from "@/database/types/property-conversations";
 
-type ConversationContext = {
+export type ConversationContext = {
   conversationId: string;
   conversationType: PropertyConversationRow["conversation_type"];
   propertyId: string;
   clientId: string | null;
   internalAgentId: string | null;
+  assignedAgentId: string | null;
   ownerId: string;
 };
 
@@ -20,6 +21,7 @@ export async function getConversationContext(
     property_id: string;
     client_id: string | null;
     internal_agent_id: string | null;
+    assigned_agent_id: string | null;
     owner_id: string;
   }>(
     `
@@ -29,6 +31,7 @@ export async function getConversationContext(
         pc.property_id,
         pc.client_id,
         pc.internal_agent_id,
+        pc.assigned_agent_id,
         p.owner_id
       FROM property_conversations pc
       INNER JOIN properties p
@@ -51,6 +54,7 @@ export async function getConversationContext(
     propertyId: row.property_id,
     clientId: row.client_id,
     internalAgentId: row.internal_agent_id,
+    assignedAgentId: row.assigned_agent_id,
     ownerId: row.owner_id,
   };
 }
@@ -75,7 +79,8 @@ export async function isActiveAgentOnProperty(
   return result.rows[0]?.is_active === true;
 }
 
-export async function isActiveParticipant(
+/** Write participant: can send, mark-read, receive unread/notifications. */
+export async function isWriteParticipant(
   userId: string,
   context: ConversationContext,
 ): Promise<boolean> {
@@ -98,11 +103,34 @@ export async function isActiveParticipant(
     return true;
   }
 
-  if (userId === context.ownerId) {
-    return true;
+  if (context.assignedAgentId) {
+    return (
+      userId === context.assignedAgentId
+      && await isActiveAgentOnProperty(userId, context.propertyId)
+    );
   }
 
-  return isActiveAgentOnProperty(userId, context.propertyId);
+  return userId === context.ownerId;
+}
+
+/** Owner observing Client ↔ Agent (frozen assigned_agent_id). */
+export function isOwnerObserver(
+  userId: string,
+  context: ConversationContext,
+): boolean {
+  return (
+    context.conversationType === "PROPERTY_CLIENT"
+    && context.assignedAgentId != null
+    && userId === context.ownerId
+  );
+}
+
+/** @deprecated Use isWriteParticipant — kept for call sites during transition. */
+export async function isActiveParticipant(
+  userId: string,
+  context: ConversationContext,
+): Promise<boolean> {
+  return isWriteParticipant(userId, context);
 }
 
 export async function getActiveAgentIdsForProperty(

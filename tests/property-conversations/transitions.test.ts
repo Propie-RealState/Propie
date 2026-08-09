@@ -175,18 +175,18 @@ describe("appendConversationEvent parity", () => {
   });
 });
 
-describe("participant reinstatement", () => {
+describe("participant reinstatement (Client ↔ Agent)", () => {
   let fixture: Awaited<ReturnType<typeof seedStartConversationProperty>>;
 
   beforeAll(async () => {
-    fixture = await seedStartConversationProperty();
+    fixture = await seedStartConversationProperty({ publisherType: "AGENT" });
   });
 
   afterAll(async () => {
     await cleanupStartConversationProperty(fixture);
   });
 
-  it("client restart does not reinstate revoked agent", async () => {
+  it("client restart does not reinstate revoked publisher agent; sync does", async () => {
     const conversation = await startConversationService({
       clientId: fixture.clientId,
       propertyId: fixture.propertyId,

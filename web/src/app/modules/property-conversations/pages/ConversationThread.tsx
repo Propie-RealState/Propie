@@ -54,10 +54,12 @@ export default function ConversationThread() {
   const [showScheduleVisit, setShowScheduleVisit] = useState(false);
 
   const canScheduleVisit =
-    (isAgentRole(user?.role) || isOwnerRole(user?.role))
-    && conversation?.conversationType === "PROPERTY_CLIENT"
-    && !conversation?.readOnly
-    && Boolean(conversationId);
+    conversation?.conversationType === "PROPERTY_CLIENT"
+    && Boolean(conversationId)
+    && (
+      (isAgentRole(user?.role) && !conversation?.readOnly)
+      || isOwnerRole(user?.role)
+    );
 
   const loadThread = useCallback(async () => {
     if (!conversationId) {

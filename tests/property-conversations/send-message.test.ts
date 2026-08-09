@@ -36,7 +36,7 @@ async function getLatestMessage(conversationId: string) {
   return result.rows[0] ?? null;
 }
 
-describe("messaging", () => {
+describe("messaging (Client ↔ Owner)", () => {
   let fixture: Awaited<ReturnType<typeof seedConversationFixture>>;
 
   beforeAll(async () => {
@@ -58,18 +58,6 @@ describe("messaging", () => {
     expect(message.body).toBe("Client follow-up");
   });
 
-  it("agent sends message", async () => {
-    await sendMessageService({
-      userId: fixture.agentId,
-      conversationId: fixture.conversationId,
-      body: "Agent reply",
-    });
-
-    const latest = await getLatestMessage(fixture.conversationId);
-    expect(latest?.sender_id).toBe(fixture.agentId);
-    expect(latest?.body).toBe("Agent reply");
-  });
-
   it("owner sends message", async () => {
     await sendMessageService({
       userId: fixture.ownerId,
@@ -82,8 +70,19 @@ describe("messaging", () => {
     expect(latest?.body).toBe("Owner reply");
   });
 
-  it("creates MESSAGE_RECEIVED notifications for all participants except sender", async () => {
-    const before = await countNotifications(fixture.ownerId);
+  it("blocks non-publisher agent from sending", async () => {
+    await expect(
+      sendMessageService({
+        userId: fixture.agentId,
+        conversationId: fixture.conversationId,
+        body: "Agent should not send",
+      }),
+    ).rejects.toThrow("FORBIDDEN");
+  });
+
+  it("creates MESSAGE_RECEIVED for owner participant, not agent", async () => {
+    const ownerBefore = await countNotifications(fixture.ownerId);
+    const agentBefore = await countNotifications(fixture.agentId);
 
     await sendMessageService({
       userId: fixture.clientId,
@@ -91,22 +90,7 @@ describe("messaging", () => {
       body: "Hola owner",
     });
 
-    const after = await countNotifications(fixture.ownerId);
-    expect(after).toBe(before + 1);
-  });
-
-  it("does not notify revoked agents", async () => {
-    await fixture.deactivateAgent();
-
-    const before = await countNotifications(fixture.agentId);
-
-    await sendMessageService({
-      userId: fixture.clientId,
-      conversationId: fixture.conversationId,
-      body: "After agent removed",
-    });
-
-    const after = await countNotifications(fixture.agentId);
-    expect(after).toBe(before);
+    expect(await countNotifications(fixture.ownerId)).toBe(ownerBefore + 1);
+    expect(await countNotifications(fixture.agentId)).toBe(agentBefore);
   });
 });

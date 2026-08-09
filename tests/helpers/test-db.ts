@@ -10,14 +10,20 @@ export type ConversationFixture = {
   propertyId: string;
   conversationId: string;
   firstMessageAt: string;
+  /** null = Client ↔ Owner; set = Client ↔ Agent */
+  assignedAgentId: string | null;
   deactivateAgent: () => Promise<void>;
 };
 
-export async function seedConversationFixture(): Promise<ConversationFixture> {
+async function seedPropertyConversation(input: {
+  publisherType: "OWNER" | "AGENT";
+}): Promise<ConversationFixture> {
   const ownerId = await createTestUser("OWNER");
   const agentId = await createTestUser("AGENT");
   const clientId = await createTestUser("CLIENT");
   const strangerId = await createTestUser("CLIENT");
+
+  const publisherId = input.publisherType === "AGENT" ? agentId : ownerId;
 
   const property = await db.query<{ id: string }>(
     `
@@ -31,10 +37,18 @@ export async function seedConversationFixture(): Promise<ConversationFixture> {
         publisher_type,
         published_at
       )
-      VALUES ($1, $2, $3, $4, $5, $1, 'OWNER', now())
+      VALUES ($1, $2, $3, $4, $5, $6, $7, now())
       RETURNING id
     `,
-    [ownerId, "Test Property", "HOUSE", "SALE", "ACTIVE"],
+    [
+      ownerId,
+      "Test Property",
+      "HOUSE",
+      "SALE",
+      "ACTIVE",
+      publisherId,
+      input.publisherType,
+    ],
   );
 
   const propertyId = property.rows[0].id;
@@ -52,18 +66,22 @@ export async function seedConversationFixture(): Promise<ConversationFixture> {
     [propertyId, agentId, ownerId],
   );
 
+  const assignedAgentId =
+    input.publisherType === "AGENT" ? agentId : null;
+
   const conversation = await db.query<{ id: string }>(
     `
       INSERT INTO property_conversations (
         property_id,
         conversation_type,
         client_id,
+        assigned_agent_id,
         status
       )
-      VALUES ($1, 'PROPERTY_CLIENT', $2, 'OPEN')
+      VALUES ($1, 'PROPERTY_CLIENT', $2, $3, 'OPEN')
       RETURNING id
     `,
-    [propertyId, clientId],
+    [propertyId, clientId, assignedAgentId],
   );
 
   const conversationId = conversation.rows[0].id;
@@ -84,11 +102,16 @@ export async function seedConversationFixture(): Promise<ConversationFixture> {
 
   const firstMessageAt = message.rows[0].created_at;
 
-  const participants = [
-    { userId: clientId, role: "CLIENT" },
-    { userId: ownerId, role: "OWNER" },
-    { userId: agentId, role: "AGENT" },
-  ] as const;
+  const participants =
+    assignedAgentId == null
+      ? [
+          { userId: clientId, role: "CLIENT" as const },
+          { userId: ownerId, role: "OWNER" as const },
+        ]
+      : [
+          { userId: clientId, role: "CLIENT" as const },
+          { userId: agentId, role: "AGENT" as const },
+        ];
 
   for (const participant of participants) {
     await db.query(
@@ -124,8 +147,19 @@ export async function seedConversationFixture(): Promise<ConversationFixture> {
     propertyId,
     conversationId,
     firstMessageAt,
+    assignedAgentId,
     deactivateAgent,
   };
+}
+
+/** Default fixture: Client ↔ Owner (publisher is owner). */
+export async function seedConversationFixture(): Promise<ConversationFixture> {
+  return seedPropertyConversation({ publisherType: "OWNER" });
+}
+
+/** Client ↔ Agent: agent is frozen publisher; owner is read-only observer. */
+export async function seedClientAgentConversationFixture(): Promise<ConversationFixture> {
+  return seedPropertyConversation({ publisherType: "AGENT" });
 }
 
 export type StartConversationPropertyFixture = {
@@ -133,13 +167,21 @@ export type StartConversationPropertyFixture = {
   agentId: string;
   clientId: string;
   propertyId: string;
+  publisherType: "OWNER" | "AGENT";
   setAllowChat: (allowChat: boolean) => Promise<void>;
+  setPublisher: (
+    publisherType: "OWNER" | "AGENT",
+  ) => Promise<void>;
 };
 
-export async function seedStartConversationProperty(): Promise<StartConversationPropertyFixture> {
+export async function seedStartConversationProperty(
+  options?: { publisherType?: "OWNER" | "AGENT" },
+): Promise<StartConversationPropertyFixture> {
   const ownerId = await createTestUser("OWNER");
   const agentId = await createTestUser("AGENT");
   const clientId = await createTestUser("CLIENT");
+  const publisherType = options?.publisherType ?? "OWNER";
+  const publisherId = publisherType === "AGENT" ? agentId : ownerId;
 
   const property = await db.query<{ id: string }>(
     `
@@ -153,10 +195,18 @@ export async function seedStartConversationProperty(): Promise<StartConversation
         publisher_type,
         published_at
       )
-      VALUES ($1, $2, $3, $4, $5, $1, 'OWNER', now())
+      VALUES ($1, $2, $3, $4, $5, $6, $7, now())
       RETURNING id
     `,
-    [ownerId, "Start Conversation Property", "HOUSE", "SALE", "ACTIVE"],
+    [
+      ownerId,
+      "Start Conversation Property",
+      "HOUSE",
+      "SALE",
+      "ACTIVE",
+      publisherId,
+      publisherType,
+    ],
   );
 
   const propertyId = property.rows[0].id;
@@ -198,18 +248,36 @@ export async function seedStartConversationProperty(): Promise<StartConversation
     );
   }
 
+  async function setPublisher(nextType: "OWNER" | "AGENT") {
+    await db.query(
+      `
+        UPDATE properties
+        SET publisher_type = $2,
+            publisher_id = $3
+        WHERE id = $1
+      `,
+      [propertyId, nextType, nextType === "AGENT" ? agentId : ownerId],
+    );
+  }
+
   return {
     ownerId,
     agentId,
     clientId,
     propertyId,
+    publisherType,
     setAllowChat,
+    setPublisher,
   };
 }
 
 export async function cleanupStartConversationProperty(
   fixture: StartConversationPropertyFixture,
 ) {
+  if (!fixture?.propertyId) {
+    return;
+  }
+
   await db.query(
     `DELETE FROM property_visits WHERE property_id = $1`,
     [fixture.propertyId],
@@ -231,6 +299,11 @@ export async function cleanupStartConversationProperty(
   );
 
   await db.query(
+    `DELETE FROM agent_applications WHERE property_id = $1`,
+    [fixture.propertyId],
+  );
+
+  await db.query(
     `DELETE FROM properties WHERE id = $1`,
     [fixture.propertyId],
   );
@@ -242,6 +315,10 @@ export async function cleanupStartConversationProperty(
 }
 
 export async function cleanupFixture(fixture: ConversationFixture) {
+  if (!fixture?.propertyId) {
+    return;
+  }
+
   await db.query(
     `DELETE FROM property_visits WHERE property_id = $1`,
     [fixture.propertyId],

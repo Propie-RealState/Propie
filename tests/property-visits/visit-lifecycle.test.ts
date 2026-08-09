@@ -10,6 +10,7 @@ import { rescheduleVisitService } from "@/modules/property-visits/services/resch
 import { db } from "@/database/client";
 import {
   cleanupFixture,
+  seedClientAgentConversationFixture,
   seedConversationFixture,
   type ConversationFixture,
 } from "../helpers/test-db";
@@ -24,14 +25,19 @@ function futureDate(daysAhead = 3) {
 
 describe("visit lifecycle", () => {
   let fixture: ConversationFixture;
+  let ownerPublisherFixture: ConversationFixture;
 
   beforeAll(async () => {
     await ensureVisitSchema();
-    fixture = await seedConversationFixture();
+    // Agent schedules from Client ↔ Agent threads.
+    fixture = await seedClientAgentConversationFixture();
+    // Owner schedules from Client ↔ Owner threads.
+    ownerPublisherFixture = await seedConversationFixture();
   });
 
   afterAll(async () => {
     await cleanupFixture(fixture);
+    await cleanupFixture(ownerPublisherFixture);
   });
 
   it("agent creates visit from conversation", async () => {
@@ -183,31 +189,44 @@ describe("visit lifecycle", () => {
     ).rejects.toThrow("FORBIDDEN");
   });
 
-  it("owner creates visit from conversation", async () => {
+  it("owner creates visit from Client ↔ Owner conversation", async () => {
     const visit = await createVisitService({
-      userId: fixture.ownerId,
-      conversationId: fixture.conversationId,
+      userId: ownerPublisherFixture.ownerId,
+      conversationId: ownerPublisherFixture.conversationId,
       scheduledAt: futureDate(15),
       durationMinutes: 30,
       notes: "Visita agendada por dueño",
     });
 
-    expect(visit.propertyId).toBe(fixture.propertyId);
-    expect(visit.clientId).toBe(fixture.clientId);
-    expect(visit.agentId).toBe(fixture.agentId);
+    expect(visit.propertyId).toBe(ownerPublisherFixture.propertyId);
+    expect(visit.clientId).toBe(ownerPublisherFixture.clientId);
+    expect(visit.agentId).toBe(ownerPublisherFixture.agentId);
     expect(visit.status).toBe("SCHEDULED");
+  });
+
+  it("owner observer can create visit on Client ↔ Agent conversation", async () => {
+    const visit = await createVisitService({
+      userId: fixture.ownerId,
+      conversationId: fixture.conversationId,
+      scheduledAt: futureDate(15),
+      durationMinutes: 30,
+      notes: "Visita agendada por dueño observador",
+    });
+
+    expect(visit.propertyId).toBe(fixture.propertyId);
+    expect(visit.agentId).toBe(fixture.agentId);
   });
 
   it("owner can reschedule and complete visit", async () => {
     const visit = await createVisitService({
-      userId: fixture.ownerId,
-      conversationId: fixture.conversationId,
+      userId: ownerPublisherFixture.ownerId,
+      conversationId: ownerPublisherFixture.conversationId,
       scheduledAt: futureDate(16),
       durationMinutes: 30,
     });
 
     const rescheduled = await rescheduleVisitService({
-      userId: fixture.ownerId,
+      userId: ownerPublisherFixture.ownerId,
       visitId: visit.id,
       scheduledAt: futureDate(17),
       durationMinutes: 45,
@@ -216,12 +235,12 @@ describe("visit lifecycle", () => {
     expect(rescheduled.status).toBe("RESCHEDULED");
 
     await confirmVisitService({
-      userId: fixture.ownerId,
+      userId: ownerPublisherFixture.ownerId,
       visitId: visit.id,
     });
 
     const completed = await completeVisitService({
-      userId: fixture.ownerId,
+      userId: ownerPublisherFixture.ownerId,
       visitId: visit.id,
     });
 

@@ -16,12 +16,15 @@ type PresentationInput = {
   ownerId: string;
   clientId: string | null;
   internalAgentId: string | null;
+  assignedAgentId: string | null;
   ownerFirstName: string | null;
   ownerLastName: string | null;
   clientFirstName: string | null;
   clientLastName: string | null;
   internalAgentFirstName: string | null;
   internalAgentLastName: string | null;
+  assignedAgentFirstName: string | null;
+  assignedAgentLastName: string | null;
 };
 
 function formatName(
@@ -43,6 +46,57 @@ export function resolveConversationPresentation(
       input.clientFirstName,
       input.clientLastName,
     );
+    const ownerName = formatName(
+      input.ownerFirstName,
+      input.ownerLastName,
+      "Propietario",
+    );
+    const agentName = formatName(
+      input.assignedAgentFirstName,
+      input.assignedAgentLastName,
+      "Agente",
+    );
+
+    const viewerIsClient = input.viewerUserId === input.clientId;
+    const viewerIsOwner = input.viewerUserId === input.ownerId;
+    const viewerIsAssignedAgent =
+      input.assignedAgentId != null
+      && input.viewerUserId === input.assignedAgentId;
+
+    if (input.assignedAgentId) {
+      if (viewerIsClient) {
+        return {
+          propertyTitle,
+          inboxRoleLabel: "Agente",
+          inboxSubtitle: agentName,
+          headerParticipantRole: "AGENT",
+          headerParticipantName: agentName,
+          headerParticipantIsOnline: false,
+        };
+      }
+
+      if (viewerIsAssignedAgent || viewerIsOwner) {
+        return {
+          propertyTitle,
+          inboxRoleLabel: viewerIsOwner ? "Cliente (solo lectura)" : "Cliente",
+          inboxSubtitle: clientName,
+          headerParticipantRole: "CLIENT",
+          headerParticipantName: clientName,
+          headerParticipantIsOnline: false,
+        };
+      }
+    }
+
+    if (viewerIsClient) {
+      return {
+        propertyTitle,
+        inboxRoleLabel: "Propietario",
+        inboxSubtitle: ownerName,
+        headerParticipantRole: "OWNER",
+        headerParticipantName: ownerName,
+        headerParticipantIsOnline: false,
+      };
+    }
 
     return {
       propertyTitle,

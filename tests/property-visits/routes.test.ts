@@ -5,7 +5,7 @@ import { db } from "@/database/client";
 import { generateAccessToken } from "@/services/auth/jwt";
 import {
   cleanupFixture,
-  seedConversationFixture,
+  seedClientAgentConversationFixture,
   type ConversationFixture,
 } from "../helpers/test-db";
 import { ensureVisitSchema } from "../helpers/ensure-visit-schema";
@@ -26,7 +26,7 @@ describe("property-visits routes", () => {
 
   beforeAll(async () => {
     await ensureVisitSchema();
-    fixture = await seedConversationFixture();
+    fixture = await seedClientAgentConversationFixture();
     app = await buildApp();
 
     const users = await db.query<{ id: string; email: string; role: string }>(

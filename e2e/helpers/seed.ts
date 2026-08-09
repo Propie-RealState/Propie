@@ -8,8 +8,12 @@ import type { E2eSeedData } from "./test-data";
 
 const OWNER_EMAIL = "e2e-owner@propie.test";
 const CLIENT_EMAIL = "e2e-client@propie.test";
+const AGENT_EMAIL = "e2e-agent@propie.test";
+const OTHER_AGENT_EMAIL = "e2e-other-agent@propie.test";
 const CONTACT_PROPERTY_TITLE = "E2E Smoke Contact Property";
 const CONTACT_PROPERTY_ADDRESS = "Av. Colon 100, Cordoba";
+const AGENT_PROPERTY_TITLE = "E2E Agent Published Property";
+const AGENT_PROPERTY_ADDRESS = "Av. Figueroa 200, Cordoba";
 const SHARE_PROPERTY_ALPHA_TITLE = "E2E Share Property Alpha";
 const SHARE_PROPERTY_ALPHA_ADDRESS = "Calle Alpha 100, Cordoba";
 const SHARE_PROPERTY_BETA_TITLE = "E2E Share Property Beta";
@@ -20,7 +24,7 @@ async function upsertUser(
   pool: ReturnType<typeof createE2ePool>,
   input: {
     email: string;
-    role: "OWNER" | "CLIENT";
+    role: "OWNER" | "CLIENT" | "AGENT";
     firstName: string;
     lastName: string;
   },
@@ -212,6 +216,104 @@ async function ensureContactProperty(
   });
 }
 
+async function ensureAgentAssignment(
+  pool: ReturnType<typeof createE2ePool>,
+  propertyId: string,
+  agentId: string,
+  assignedBy: string,
+) {
+  const existing = await pool.query<{ id: string }>(
+    `
+      SELECT id
+      FROM property_assignments
+      WHERE property_id = $1
+        AND agent_id = $2
+      LIMIT 1
+    `,
+    [propertyId, agentId],
+  );
+
+  if (existing.rows[0]) {
+    await pool.query(
+      `
+        UPDATE property_assignments
+        SET is_active = true,
+            assigned_by = $2
+        WHERE id = $1
+      `,
+      [existing.rows[0].id, assignedBy],
+    );
+    return;
+  }
+
+  await pool.query(
+    `
+      INSERT INTO property_assignments (
+        property_id,
+        agent_id,
+        assigned_by,
+        is_active
+      )
+      VALUES ($1, $2, $3, true)
+    `,
+    [propertyId, agentId, assignedBy],
+  );
+}
+
+async function ensureAgentPublishedProperty(
+  pool: ReturnType<typeof createE2ePool>,
+  ownerId: string,
+  agentId: string,
+  otherAgentId: string,
+) {
+  const existing = await pool.query<{ id: string }>(
+    `SELECT id FROM properties WHERE title = $1 LIMIT 1`,
+    [AGENT_PROPERTY_TITLE],
+  );
+
+  let propertyId = existing.rows[0]?.id;
+
+  if (!propertyId) {
+    propertyId = await ensurePublishedProperty(pool, ownerId, {
+      title: AGENT_PROPERTY_TITLE,
+      description: "Propiedad publicada por agente para chat Client↔Agent.",
+      address: AGENT_PROPERTY_ADDRESS,
+      imageLabel: "Agent",
+    });
+  }
+
+  await pool.query(
+    `
+      UPDATE properties
+      SET publisher_id = $2,
+          publisher_type = 'AGENT'
+      WHERE id = $1
+    `,
+    [propertyId, agentId],
+  );
+
+  await pool.query(
+    `
+      INSERT INTO property_commercialization (
+        property_id,
+        commercialization_type,
+        allow_chat
+      )
+      VALUES ($1, 'AGENTS', true)
+      ON CONFLICT (property_id) DO UPDATE
+      SET allow_chat = true,
+          commercialization_type = 'AGENTS',
+          updated_at = now()
+    `,
+    [propertyId],
+  );
+
+  await ensureAgentAssignment(pool, propertyId, agentId, ownerId);
+  await ensureAgentAssignment(pool, propertyId, otherAgentId, ownerId);
+
+  return propertyId;
+}
+
 async function ensureVisitConversation(
   pool: ReturnType<typeof createE2ePool>,
   propertyId: string,
@@ -302,7 +404,27 @@ export async function seedE2eData(): Promise<E2eSeedData> {
       lastName: "Client",
     });
 
+    const agentId = await upsertUser(pool, {
+      email: AGENT_EMAIL,
+      role: "AGENT",
+      firstName: "E2E",
+      lastName: "Agent",
+    });
+
+    const otherAgentId = await upsertUser(pool, {
+      email: OTHER_AGENT_EMAIL,
+      role: "AGENT",
+      firstName: "E2E",
+      lastName: "OtherAgent",
+    });
+
     const contactPropertyId = await ensureContactProperty(pool, ownerId);
+    const agentPublishedPropertyId = await ensureAgentPublishedProperty(
+      pool,
+      ownerId,
+      agentId,
+      otherAgentId,
+    );
     const shareAlphaId = await ensurePublishedProperty(pool, ownerId, {
       title: SHARE_PROPERTY_ALPHA_TITLE,
       description: "Propiedad E2E para validar preview de compartir.",
@@ -344,7 +466,14 @@ export async function seedE2eData(): Promise<E2eSeedData> {
       password: SEED_PASSWORD,
       owner: { id: ownerId, email: OWNER_EMAIL },
       client: { id: clientId, email: CLIENT_EMAIL },
+      agent: { id: agentId, email: AGENT_EMAIL },
+      otherAgent: { id: otherAgentId, email: OTHER_AGENT_EMAIL },
       contactProperty: shareProperties[0],
+      agentPublishedProperty: {
+        id: agentPublishedPropertyId,
+        title: AGENT_PROPERTY_TITLE,
+        address: AGENT_PROPERTY_ADDRESS,
+      },
       shareProperties,
       visitConversation: { id: visitConversationId },
     };

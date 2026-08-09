@@ -4,10 +4,7 @@ import { USER_ROLES } from "@/constants/roles";
 import { hasRole } from "@/utils/authorization";
 
 import { ensureParticipantStates } from "../repositories/participant-states.repository";
-import {
-  getActiveAgentIdsForProperty,
-  getConversationContext,
-} from "../repositories/participants.repository";
+import { getConversationContext } from "../repositories/participants.repository";
 import {
   getPropertyChatGate,
   upsertPropertyConversation,
@@ -30,6 +27,17 @@ async function assertClientUser(userId: string) {
   }
 }
 
+function resolveAssignedAgentId(gate: {
+  publisherId: string | null;
+  publisherType: "OWNER" | "AGENT" | null;
+}): string | null {
+  if (gate.publisherType === "AGENT" && gate.publisherId) {
+    return gate.publisherId;
+  }
+
+  return null;
+}
+
 export async function startConversationService(input: {
   clientId: string;
   propertyId: string;
@@ -46,9 +54,12 @@ export async function startConversationService(input: {
     throw new Error("CHAT_DISABLED");
   }
 
+  const assignedAgentId = resolveAssignedAgentId(gate);
+
   const conversation = await upsertPropertyConversation({
     propertyId: input.propertyId,
     clientId: input.clientId,
+    assignedAgentId,
   });
 
   const context = await getConversationContext(conversation.id);
@@ -57,22 +68,32 @@ export async function startConversationService(input: {
     throw new Error("CONVERSATION_NOT_FOUND");
   }
 
-  const agentIds = await getActiveAgentIdsForProperty(context.propertyId);
-
   if (!context.clientId) {
     throw new Error("CONVERSATION_NOT_FOUND");
   }
 
+  const participants: Array<{
+    userId: string;
+    role: "CLIENT" | "OWNER" | "AGENT";
+  }> = [
+    { userId: context.clientId, role: "CLIENT" },
+  ];
+
+  if (context.assignedAgentId) {
+    participants.push({
+      userId: context.assignedAgentId,
+      role: "AGENT",
+    });
+  } else {
+    participants.push({
+      userId: context.ownerId,
+      role: "OWNER",
+    });
+  }
+
   await ensureParticipantStates({
     conversationId: conversation.id,
-    participants: [
-      { userId: context.clientId, role: "CLIENT" },
-      { userId: context.ownerId, role: "OWNER" },
-      ...agentIds.map((agentId) => ({
-        userId: agentId,
-        role: "AGENT" as const,
-      })),
-    ],
+    participants,
   });
 
   return mapConversationRow(conversation);

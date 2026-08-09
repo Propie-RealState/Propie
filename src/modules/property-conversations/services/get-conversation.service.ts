@@ -1,5 +1,6 @@
 import {
-  canAccessConversation,
+  canReadConversation,
+  canSendMessage,
 } from "../repositories/can-access-conversation.repository";
 import { getParticipantState } from "../repositories/participant-states.repository";
 import { findConversationDetailByIdRepository } from "../repositories/property-conversations.repository";
@@ -25,14 +26,19 @@ export async function getConversationService(input: {
     });
   }
 
-  const canAccess = await canAccessConversation({
+  const canRead = await canReadConversation({
     userId: input.userId,
     conversationId: input.conversationId,
   });
 
-  if (canAccess) {
+  if (canRead) {
+    const canSend = await canSendMessage({
+      userId: input.userId,
+      conversationId: input.conversationId,
+    });
+
     return mapConversationDetailRow(conversation, input.userId, {
-      readOnly: false,
+      readOnly: !canSend,
     });
   }
 

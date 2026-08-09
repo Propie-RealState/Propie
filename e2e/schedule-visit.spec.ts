@@ -29,11 +29,14 @@ test.describe("visit scheduling flow", () => {
       page.getByText("Solicitud de visita enviada"),
     ).toBeVisible();
     await page.getByRole("button", { name: "Entendido" }).click();
-    await page.goBack();
-    await expect(page).toHaveURL(/\/mensajes$/);
 
-    await page.getByRole("button", { name: "Visitas" }).click();
+    // Publisher footer has no Visitas item (by design). Navigate to the
+    // existing /visitas route after successful scheduling instead of
+    // depending on history.back or a footer control that does not exist.
+    await page.goto("/visitas");
     await expect(page).toHaveURL(/\/visitas/);
-    await expect(page.getByText(seed.contactProperty.title).first()).toBeVisible();
+    await expect(
+      page.getByText(seed.contactProperty.title).first(),
+    ).toBeVisible();
   });
 });

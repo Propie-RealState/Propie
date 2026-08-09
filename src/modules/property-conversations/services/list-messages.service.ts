@@ -1,4 +1,4 @@
-import { canAccessConversation } from "../repositories/can-access-conversation.repository";
+import { canReadConversation } from "../repositories/can-access-conversation.repository";
 import { listConversationMessagesRepository } from "../repositories/messages.repository";
 import { getParticipantState } from "../repositories/participant-states.repository";
 import { findConversationByIdRepository } from "../repositories/property-conversations.repository";
@@ -31,7 +31,7 @@ export async function listMessagesService(input: {
     return rows.map(mapMessageRow);
   }
 
-  const canAccess = await canAccessConversation({
+  const canRead = await canReadConversation({
     userId: input.userId,
     conversationId: input.conversationId,
   });
@@ -41,7 +41,7 @@ export async function listMessagesService(input: {
     conversationId: input.conversationId,
   });
 
-  if (!canAccess && !state?.revoked_at) {
+  if (!canRead && !state?.revoked_at) {
     throw new Error("FORBIDDEN");
   }
 
@@ -49,7 +49,7 @@ export async function listMessagesService(input: {
     conversationId: input.conversationId,
     limit: input.limit,
     offset: input.offset,
-    createdBefore: canAccess ? null : state?.revoked_at ?? null,
+    createdBefore: canRead ? null : state?.revoked_at ?? null,
   });
 
   return rows.map(mapMessageRow);

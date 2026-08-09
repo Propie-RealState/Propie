@@ -1,11 +1,11 @@
-import { canAccessConversation } from "../repositories/can-access-conversation.repository";
+import { canMarkConversationRead } from "../repositories/can-access-conversation.repository";
 import { markConversationReadRepository } from "../repositories/participant-states.repository";
 
 export async function markReadService(input: {
   userId: string;
   conversationId: string;
 }) {
-  const allowed = await canAccessConversation({
+  const allowed = await canMarkConversationRead({
     userId: input.userId,
     conversationId: input.conversationId,
   });
