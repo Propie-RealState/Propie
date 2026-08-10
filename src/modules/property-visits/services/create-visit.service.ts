@@ -6,7 +6,7 @@ import {
   isAdmin,
 } from "@/utils/authorization";
 
-import { canAccessConversation } from "@/modules/property-conversations/repositories/can-access-conversation.repository";
+import { canReadConversation } from "@/modules/property-conversations/repositories/can-access-conversation.repository";
 import { findConversationByIdRepository } from "@/modules/property-conversations/repositories/property-conversations.repository";
 import {
   getConversationContext,
@@ -94,7 +94,8 @@ export async function createVisitService(input: {
     throw new Error("FORBIDDEN");
   }
 
-  const allowed = await canAccessConversation({
+  // Visit scheduling: write participants + owner observers (not other agents).
+  const allowed = await canReadConversation({
     userId: input.userId,
     conversationId: input.conversationId,
   });

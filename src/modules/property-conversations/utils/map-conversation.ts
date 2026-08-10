@@ -39,6 +39,8 @@ export type ConversationListRow = PropertyConversationRow & {
   client_last_name: string | null;
   internal_agent_first_name: string | null;
   internal_agent_last_name: string | null;
+  assigned_agent_first_name: string | null;
+  assigned_agent_last_name: string | null;
 };
 
 function mapPresentationFields(
@@ -52,12 +54,15 @@ function mapPresentationFields(
     ownerId: row.owner_id,
     clientId: row.client_id,
     internalAgentId: row.internal_agent_id,
+    assignedAgentId: row.assigned_agent_id,
     ownerFirstName: row.owner_first_name,
     ownerLastName: row.owner_last_name,
     clientFirstName: row.client_first_name,
     clientLastName: row.client_last_name,
     internalAgentFirstName: row.internal_agent_first_name,
     internalAgentLastName: row.internal_agent_last_name,
+    assignedAgentFirstName: row.assigned_agent_first_name,
+    assignedAgentLastName: row.assigned_agent_last_name,
   });
 
   return {
@@ -96,9 +101,15 @@ export function mapConversationListRow(
   row: ConversationListRow,
   viewerUserId: string,
 ): PropertyConversation {
+  const ownerObserverReadOnly =
+    row.conversation_type === "PROPERTY_CLIENT"
+    && row.assigned_agent_id != null
+    && viewerUserId === row.owner_id;
+
   return {
     ...mapConversationRow(row, row.unread_count),
     ...mapPresentationFields(row, viewerUserId),
+    ...(ownerObserverReadOnly ? { readOnly: true } : {}),
   };
 }
 

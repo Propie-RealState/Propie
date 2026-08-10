@@ -7,19 +7,19 @@ import {
   revokeParticipantOnAgentDeactivated,
   syncParticipantsOnAgentEnabled,
 } from "@/modules/property-conversations/services/sync-participants.service";
+import { startConversationService } from "@/modules/property-conversations/services/start-conversation.service";
 import { createTestUser } from "../helpers/test-users";
 import {
   cleanupStartConversationProperty,
   seedStartConversationProperty,
 } from "../helpers/test-db";
-import { startConversationService } from "@/modules/property-conversations/services/start-conversation.service";
 
 describe("agent lifecycle", () => {
   let fixture: Awaited<ReturnType<typeof seedStartConversationProperty>>;
   let conversationId: string;
 
   beforeAll(async () => {
-    fixture = await seedStartConversationProperty();
+    fixture = await seedStartConversationProperty({ publisherType: "OWNER" });
 
     const conversation = await startConversationService({
       clientId: fixture.clientId,
@@ -33,7 +33,7 @@ describe("agent lifecycle", () => {
     await cleanupStartConversationProperty(fixture);
   });
 
-  it("newly enabled agent gains access to active conversations", async () => {
+  it("newly enabled agent does not gain access to Client ↔ Owner chats", async () => {
     const newAgentId = await createTestUser("AGENT");
 
     const application = await db.query<{ id: string }>(
@@ -57,14 +57,23 @@ describe("agent lifecycle", () => {
 
     const inbox = await listConversationsService({
       userId: newAgentId,
+      userRole: "AGENT",
     });
 
-    expect(inbox.map((item) => item.id)).toContain(conversationId);
+    expect(inbox.map((item) => item.id)).not.toContain(conversationId);
 
+    await db.query(
+      `DELETE FROM agent_applications WHERE id = $1`,
+      [application.rows[0].id],
+    );
+    await db.query(
+      `DELETE FROM property_assignments WHERE agent_id = $1`,
+      [newAgentId],
+    );
     await db.query(`DELETE FROM users WHERE id = $1`, [newAgentId]);
   });
 
-  it("syncParticipantsOnAgentEnabled upserts participant state", async () => {
+  it("syncParticipantsOnAgentEnabled does not add non-publisher agents", async () => {
     const extraAgentId = await createTestUser("AGENT");
 
     await db.query(
@@ -96,7 +105,7 @@ describe("agent lifecycle", () => {
       [conversationId, extraAgentId],
     );
 
-    expect(state.rows).toHaveLength(1);
+    expect(state.rows).toHaveLength(0);
 
     await db.query(
       `DELETE FROM property_assignments WHERE property_id = $1 AND agent_id = $2`,
@@ -105,7 +114,7 @@ describe("agent lifecycle", () => {
     await db.query(`DELETE FROM users WHERE id = $1`, [extraAgentId]);
   });
 
-  it("revokeParticipantOnAgentDeactivated blocks active inbox access", async () => {
+  it("revokeParticipantOnAgentDeactivated is safe when agent was never a participant", async () => {
     await revokeParticipantOnAgentDeactivated({
       propertyId: fixture.propertyId,
       agentId: fixture.agentId,
@@ -113,6 +122,7 @@ describe("agent lifecycle", () => {
 
     const inbox = await listConversationsService({
       userId: fixture.agentId,
+      userRole: "AGENT",
     });
 
     expect(inbox.map((item) => item.id)).not.toContain(conversationId);

@@ -5,6 +5,11 @@ import {
   reinstateParticipantOnProperty,
 } from "../repositories/participant-states.repository";
 
+/**
+ * When an agent is enabled on a property, only reinstate them on PROPERTY_CLIENT
+ * conversations where they are the frozen publisher (assigned_agent_id).
+ * Do NOT add them to every open client conversation.
+ */
 export async function syncParticipantsOnAgentEnabled(input: {
   propertyId: string;
   agentId: string;
@@ -16,8 +21,9 @@ export async function syncParticipantsOnAgentEnabled(input: {
       WHERE property_id = $1
         AND status = 'OPEN'
         AND conversation_type = 'PROPERTY_CLIENT'
+        AND assigned_agent_id = $2
     `,
-    [input.propertyId],
+    [input.propertyId, input.agentId],
   );
 
   for (const conversation of conversations.rows) {

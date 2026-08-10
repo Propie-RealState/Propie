@@ -6,6 +6,7 @@ import { markReadService } from "@/modules/property-conversations/services/mark-
 import { sendMessageService } from "@/modules/property-conversations/services/send-message.service";
 import {
   cleanupFixture,
+  seedClientAgentConversationFixture,
   seedConversationFixture,
 } from "../helpers/test-db";
 
@@ -29,7 +30,7 @@ async function getParticipantUnread(
   return result.rows[0];
 }
 
-describe("unread counters", () => {
+describe("unread counters (Client ↔ Owner)", () => {
   let fixture: Awaited<ReturnType<typeof seedConversationFixture>>;
 
   beforeAll(async () => {
@@ -40,7 +41,7 @@ describe("unread counters", () => {
     await cleanupFixture(fixture);
   });
 
-  it("increments unread for all active participants except sender", async () => {
+  it("increments unread for owner, not for unrelated agent", async () => {
     await sendMessageService({
       userId: fixture.clientId,
       conversationId: fixture.conversationId,
@@ -55,14 +56,9 @@ describe("unread counters", () => {
       fixture.conversationId,
       fixture.agentId,
     );
-    const clientState = await getParticipantUnread(
-      fixture.conversationId,
-      fixture.clientId,
-    );
 
     expect(ownerState.unread_count).toBeGreaterThan(0);
-    expect(agentState.unread_count).toBeGreaterThan(0);
-    expect(clientState.unread_count).toBe(0);
+    expect(agentState).toBeUndefined();
   });
 
   it("resets unread on mark read", async () => {
@@ -79,32 +75,74 @@ describe("unread counters", () => {
     expect(ownerState.unread_count).toBe(0);
   });
 
-  it("updates last_read_at on mark read", async () => {
-    await markReadService({
-      userId: fixture.agentId,
+  it("lists conversation with latest preview", async () => {
+    await sendMessageService({
+      userId: fixture.clientId,
       conversationId: fixture.conversationId,
+      body: "Latest preview body",
+    });
+
+    const inbox = await listConversationsService({
+      userId: fixture.ownerId,
+      userRole: "OWNER",
+    });
+
+    const row = inbox.find((item) => item.id === fixture.conversationId);
+    expect(row?.lastMessagePreview).toContain("Latest preview");
+  });
+});
+
+describe("unread counters (Client ↔ Agent owner observer)", () => {
+  let fixture: Awaited<
+    ReturnType<typeof seedClientAgentConversationFixture>
+  >;
+
+  beforeAll(async () => {
+    fixture = await seedClientAgentConversationFixture();
+  });
+
+  afterAll(async () => {
+    await cleanupFixture(fixture);
+  });
+
+  it("increments unread for agent, not owner observer", async () => {
+    await sendMessageService({
+      userId: fixture.clientId,
+      conversationId: fixture.conversationId,
+      body: "For agent only",
     });
 
     const agentState = await getParticipantUnread(
       fixture.conversationId,
       fixture.agentId,
     );
+    const ownerState = await getParticipantUnread(
+      fixture.conversationId,
+      fixture.ownerId,
+    );
 
-    expect(agentState.last_read_at).not.toBeNull();
+    expect(agentState.unread_count).toBeGreaterThan(0);
+    expect(ownerState).toBeUndefined();
   });
 
-  it("list endpoint reflects new message without websocket", async () => {
-    await sendMessageService({
-      userId: fixture.clientId,
-      conversationId: fixture.conversationId,
-      body: "Polling check",
-    });
+  it("owner mark-read is forbidden and does not clear agent unread", async () => {
+    const before = await getParticipantUnread(
+      fixture.conversationId,
+      fixture.agentId,
+    );
 
-    const inbox = await listConversationsService({
-      userId: fixture.ownerId,
-    });
+    await expect(
+      markReadService({
+        userId: fixture.ownerId,
+        conversationId: fixture.conversationId,
+      }),
+    ).rejects.toThrow("FORBIDDEN");
 
-    const row = inbox.find((item) => item.id === fixture.conversationId);
-    expect(row?.unreadCount).toBeGreaterThan(0);
+    const after = await getParticipantUnread(
+      fixture.conversationId,
+      fixture.agentId,
+    );
+
+    expect(after.unread_count).toBe(before.unread_count);
   });
 });

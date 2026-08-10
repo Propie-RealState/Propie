@@ -16,6 +16,7 @@ import {
 import { generateAccessToken } from "@/services/auth/jwt";
 import {
   cleanupFixture,
+  seedClientAgentConversationFixture,
   seedConversationFixture,
   type ConversationFixture,
 } from "../helpers/test-db";
@@ -121,7 +122,7 @@ describe("visit status service transitions", () => {
 
   beforeAll(async () => {
     await ensureVisitSchema();
-    fixture = await seedConversationFixture();
+    fixture = await seedClientAgentConversationFixture();
   });
 
   afterAll(async () => {
@@ -216,7 +217,7 @@ describe("visit status route hardening", () => {
 
   beforeAll(async () => {
     await ensureVisitSchema();
-    fixture = await seedConversationFixture();
+    fixture = await seedClientAgentConversationFixture();
     app = await buildApp();
 
     const users = await db.query<{ id: string; email: string }>(
