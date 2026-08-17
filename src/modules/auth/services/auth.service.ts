@@ -1,19 +1,19 @@
 import bcrypt from "bcryptjs";
 
-import { createSession } from "../../database/repositories/session.repository";
+import { createSession } from "@/database/repositories/session.repository";
 
-import { findUserByEmail } from "../../database/repositories/user.repository";
+import { findUserByEmail } from "@/database/repositories/user.repository";
 
-import type { LoginInput } from "../../modules/auth/schemas/auth.schema";
+import type { LoginInput } from "../schemas/auth.schema";
 
 import { generateAccessToken, generateRefreshToken } from "./jwt";
 
 import { hashToken } from "./session";
 
-import { findProfileByUserId } from "../../modules/profiles/repositories/profiles.repository";
+import { findProfileByUserId } from "@/modules/profiles/repositories/profiles.repository";
 
-import { buildAuthUserPayload } from "../../modules/profiles/utils/map-profile";
-import { isEmailVerificationRequired } from "../../config/email-verification-required";
+import { buildAuthUserPayload } from "@/modules/profiles/utils/map-profile";
+import { isEmailVerificationRequired } from "@/config/email-verification-required";
 
 // ========================================================
 // LOGIN

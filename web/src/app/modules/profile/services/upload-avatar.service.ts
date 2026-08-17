@@ -1,4 +1,4 @@
-import { API_URL } from "../../../../lib/api-base";
+import { uploadMultipart } from "../../../../lib/api";
 
 /**
  * Upload an avatar file to the backend via multipart.
@@ -6,24 +6,13 @@ import { API_URL } from "../../../../lib/api-base";
  * Returns the new public URL stored in profiles.avatar_url.
  */
 export async function uploadAvatar(file: File): Promise<string> {
-  const accessToken = localStorage.getItem("accessToken");
-
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await fetch(`${API_URL}/profile/me/avatar`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: formData,
-  });
+  const data = await uploadMultipart<{ success: boolean; avatarUrl: string }>(
+    "/profile/me/avatar",
+    formData,
+  );
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw data;
-  }
-
-  return data.avatarUrl as string;
+  return data.avatarUrl;
 }

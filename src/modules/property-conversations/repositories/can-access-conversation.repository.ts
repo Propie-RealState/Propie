@@ -61,14 +61,6 @@ export async function canReadConversation(input: {
   return isWriteParticipant(input.userId, context);
 }
 
-/** @deprecated Prefer canReadConversation */
-export async function canAccessConversation(input: {
-  userId: string;
-  conversationId: string;
-}): Promise<boolean> {
-  return canReadConversation(input);
-}
-
 export async function canSendMessage(input: {
   userId: string;
   conversationId: string;

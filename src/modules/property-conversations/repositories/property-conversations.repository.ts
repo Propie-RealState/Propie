@@ -1,6 +1,6 @@
 import { db } from "@/database/client";
 
-import type { PropertyConversationRow } from "@/database/types/property-conversations";
+import type { PropertyConversationRow } from "../types/property-conversation-rows";
 
 import type { ConversationListRow } from "../utils/map-conversation";
 

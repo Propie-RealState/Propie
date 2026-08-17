@@ -17,9 +17,6 @@ export const propertyQueryKeys = {
   map: ["map"] as const,
 } as const;
 
-/** @deprecated Prefer propertyQueryKeys.published */
-export const publishedPropertiesKey = propertyQueryKeys.published;
-
 /**
  * Immediately sync all property inventory caches after a successful soft delete.
  *

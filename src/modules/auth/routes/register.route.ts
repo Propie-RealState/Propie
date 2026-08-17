@@ -1,18 +1,18 @@
 import { FastifyInstance } from "fastify";
 
-import { RegisterSchema } from "../modules/auth/schemas/register.schema";
+import { RegisterSchema } from "../schemas/register.schema";
 
-import { hashPassword } from "../modules/auth/utils/hash-password";
+import { hashPassword } from "../utils/hash-password";
 
 import {
   createUser,
   findUserByEmail,
-} from "../database/repositories/user.repository";
+} from "@/database/repositories/user.repository";
 
 import { createProfile } from "@/modules/profiles/repositories/profiles.repository";
 import { rateLimitRouteConfig } from "@/config/rate-limit";
 import { isPublicRegistrationEnabled } from "@/config/public-registration";
-import { issueEmailVerificationCode } from "@/services/auth/email-verification.service";
+import { issueEmailVerificationCode } from "../services/email-verification.service";
 
 // ========================================================
 // REGISTER ROUTE

@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 
 import { db } from "@/database/client";
-import { generateAccessToken } from "@/services/auth/jwt";
+import { generateAccessToken } from "@/modules/auth/services/jwt";
 import { deactivatePropertyAgentAssignment } from "@/modules/property-conversations/services/deactivate-property-agent.service";
 import { createTestUser } from "../tests/helpers/test-users";
 

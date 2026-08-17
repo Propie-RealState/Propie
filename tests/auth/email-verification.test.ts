@@ -3,14 +3,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp } from "@/app";
 import { db } from "@/database/client";
 import { notificationService } from "@/notifications";
-import { readCapturedVerificationCode } from "@/services/auth/email-verification.test-utils";
+import { readCapturedVerificationCode } from "@/modules/auth/services/email-verification.test-utils";
 import {
   generateVerificationCode,
   issueEmailVerificationCode,
   resendEmailVerificationCode,
   verifyEmailWithCode,
-} from "@/services/auth/email-verification.service";
-import { hashToken } from "@/services/auth/session";
+} from "@/modules/auth/services/email-verification.service";
+import { hashToken } from "@/modules/auth/services/session";
 import {
   cleanupTestUsers,
   loginViaApi,

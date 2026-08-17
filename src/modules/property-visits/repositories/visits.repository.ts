@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { db } from "@/database/client";
 
-import type { PropertyVisitRow } from "@/database/types/property-visits";
+import type { PropertyVisitRow } from "../types/visit-rows";
 
 const VISIT_SELECT_FIELDS = `
   id,

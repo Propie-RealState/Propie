@@ -2,12 +2,22 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthHeroHeader } from "../components/AuthHeroHeader";
 import { Eye, EyeOff, Check } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth, type User } from "../../context/AuthContext";
 import React from "react";
 import { apiFetch } from "../../lib/api";
 import { showToast } from "../../lib/toast";
 import { isPublicRegistrationEnabled, isSocialAuthEnabled } from "../../lib/feature-flags";
 import { pageScrollStyle, pageShellStyle } from "../components/layout/layout-styles";
+
+/** POST /auth/login reply: { success, data: { accessToken, refreshToken, user } }. */
+type LoginResponse = {
+  success: boolean;
+  data: {
+    accessToken: string;
+    refreshToken: string;
+    user: User;
+  };
+};
 export default function Login() {
   const navigate = useNavigate();
   const auth = useAuth();
@@ -62,7 +72,7 @@ export default function Login() {
       // ==================================================
 
       const response =
-        await apiFetch(
+        await apiFetch<LoginResponse>(
           "/auth/login",
           {
             method: "POST",
@@ -74,9 +84,6 @@ export default function Login() {
             }),
           }
         );
-
-      console.log("LOGIN RESPONSE");
-      console.log(response);
 
       // ==================================================
       // SAVE USER TYPE

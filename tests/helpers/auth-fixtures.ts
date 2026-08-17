@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 
 import { db } from "@/database/client";
 import type { RegisterInput } from "@/modules/auth/schemas/register.schema";
-import { readCapturedVerificationCode } from "@/services/auth/email-verification.test-utils";
+import { readCapturedVerificationCode } from "@/modules/auth/services/email-verification.test-utils";
 
 export const TEST_PASSWORD = "TestPass1!";
 

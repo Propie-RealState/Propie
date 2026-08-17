@@ -6,10 +6,13 @@ type Input = {
 };
 
 export async function savePropertyCommercialization(input: Input) {
-  return apiFetch(`/properties/${input.propertyId}/commercialization`, {
+  return apiFetch<{ success: boolean }>(
+    `/properties/${input.propertyId}/commercialization`,
+    {
     method: "PATCH",
-    body: JSON.stringify({
-      commercializationType: input.commercializationType,
-    }),
-  });
+      body: JSON.stringify({
+        commercializationType: input.commercializationType,
+      }),
+    },
+  );
 }

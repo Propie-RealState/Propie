@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { db } from "@/database/client";
 
-import type { PropertyVisitReminderRow } from "@/database/types/property-visits";
+import type { PropertyVisitReminderRow } from "../types/visit-rows";
 
 export async function deleteVisitRemindersRepository(
   visitId: string,

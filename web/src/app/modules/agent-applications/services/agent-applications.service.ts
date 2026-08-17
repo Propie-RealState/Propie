@@ -39,14 +39,23 @@ export type AgentApplication = {
   updated_at: string;
 };
 
+/** Backend reply envelope (see src/modules/agent-applications/controllers). */
+type ApiEnvelope<T> = {
+  success: boolean;
+  data?: T;
+};
+
 export async function sendAgentApplication(input: {
   propertyId: string;
   message: string;
 }) {
-  const result = await apiFetch("/agent-applications", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+  const result = await apiFetch<ApiEnvelope<AgentApplication>>(
+    "/agent-applications",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
 
   trackEvent(AnalyticsEvents.AGENT_APPLICATION_SUBMITTED, {
     propertyId: input.propertyId,
@@ -56,19 +65,23 @@ export async function sendAgentApplication(input: {
 }
 
 export async function getOwnerAgentApplications() {
-  const response = await apiFetch("/agent-applications/owner");
+  const response = await apiFetch<ApiEnvelope<OwnerAgentApplication[]>>(
+    "/agent-applications/owner",
+  );
 
-  return (response.data ?? []) as OwnerAgentApplication[];
+  return response.data ?? [];
 }
 
 export async function getOwnerAgentApplicationsCount() {
-  const response = await apiFetch("/agent-applications/owner/count");
+  const response = await apiFetch<ApiEnvelope<{ count: number }>>(
+    "/agent-applications/owner/count",
+  );
 
   return Number(response.data?.count ?? 0);
 }
 
 export async function getMyAgentApplicationByProperty(propertyId: string) {
-  const response = await apiFetch(
+  const response = await apiFetch<ApiEnvelope<AgentApplication | null>>(
     `/agent-applications/mine/property/${propertyId}`,
   );
 
@@ -79,12 +92,15 @@ export async function updateOwnerAgentApplicationStatus(
   applicationId: string,
   status: "ACCEPTED" | "REJECTED",
 ) {
-  const result = await apiFetch(`/agent-applications/${applicationId}/status`, {
-    method: "PATCH",
-    body: JSON.stringify({
-      status,
-    }),
-  });
+  const result = await apiFetch<ApiEnvelope<AgentApplication>>(
+    `/agent-applications/${applicationId}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        status,
+      }),
+    },
+  );
 
   const event = status === "ACCEPTED"
     ? AnalyticsEvents.AGENT_APPLICATION_ACCEPTED

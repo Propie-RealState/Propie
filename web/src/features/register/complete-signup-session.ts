@@ -30,7 +30,14 @@ export async function completeSignupSession(
     role: RegisterRole | null;
   },
 ): Promise<void> {
-  const loginResponse = await apiFetch("/auth/login", {
+  const loginResponse = await apiFetch<{
+    success: boolean;
+    data?: {
+      accessToken?: string;
+      refreshToken?: string;
+      user?: AuthUser;
+    };
+  }>("/auth/login", {
     method: "POST",
     body: JSON.stringify({
       email: data.email,

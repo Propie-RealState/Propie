@@ -1,4 +1,4 @@
-import type { PropertyConversationMessageRow } from "@/database/types/property-conversations";
+import type { PropertyConversationMessageRow } from "../types/property-conversation-rows";
 
 export type PropertyConversationMessage = {
   id: string;

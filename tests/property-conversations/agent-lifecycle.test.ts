@@ -55,6 +55,13 @@ describe("agent lifecycle", () => {
       status: "ACCEPTED",
     });
 
+    // Phase 2B: participant sync moved from the repository to the service
+    // layer; run it explicitly to keep exercising the accept workflow.
+    await syncParticipantsOnAgentEnabled({
+      propertyId: fixture.propertyId,
+      agentId: newAgentId,
+    });
+
     const inbox = await listConversationsService({
       userId: newAgentId,
       userRole: "AGENT",

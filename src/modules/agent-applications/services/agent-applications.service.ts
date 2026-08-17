@@ -12,6 +12,8 @@ import {
   notifyOwnerAgentApplicationReceived,
 } from "@/modules/notifications/services/notification-dispatch.service";
 import { assertPropertyAcceptsAgents } from "@/modules/properties/services/assert-property-accepts-agents.service";
+import { deactivatePropertyAgentAssignment } from "@/modules/property-conversations/services/deactivate-property-agent.service";
+import { syncParticipantsOnAgentEnabled } from "@/modules/property-conversations/services/sync-participants.service";
 import { db } from "@/database/client";
 
 export async function createAgentApplication(input: {
@@ -91,7 +93,17 @@ export async function revokeOwnerAgentApplication(input: {
   applicationId: string;
   ownerId: string;
 }) {
-  return revokeOwnerAgentApplicationRepository(input);
+  const application = await revokeOwnerAgentApplicationRepository(input);
+
+  if (application) {
+    await deactivatePropertyAgentAssignment({
+      propertyId: application.property_id,
+      agentId: application.agent_id,
+      deactivatedBy: input.ownerId,
+    });
+  }
+
+  return application;
 }
 
 export async function updateOwnerAgentApplicationStatus(input: {
@@ -108,6 +120,13 @@ export async function updateOwnerAgentApplicationStatus(input: {
   }
 
   const application = await updateOwnerAgentApplicationStatusRepository(input);
+
+  if (application && input.status === "ACCEPTED") {
+    await syncParticipantsOnAgentEnabled({
+      propertyId: application.property_id,
+      agentId: application.agent_id,
+    });
+  }
 
   if (application) {
     try {

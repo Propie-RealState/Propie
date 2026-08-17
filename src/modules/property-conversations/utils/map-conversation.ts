@@ -1,4 +1,4 @@
-import type { PropertyConversationRow } from "@/database/types/property-conversations";
+import type { PropertyConversationRow } from "../types/property-conversation-rows";
 
 import {
   resolveConversationPresentation,

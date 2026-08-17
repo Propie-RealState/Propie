@@ -2,7 +2,7 @@ import type {
   VisitActorRole,
   VisitEventType,
   VisitStatus,
-} from "@/modules/property-visits/types/visit.types";
+} from "./visit.types";
 
 export type VisitStatusRow = VisitStatus;
 

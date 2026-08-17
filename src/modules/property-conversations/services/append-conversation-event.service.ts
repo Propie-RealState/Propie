@@ -18,7 +18,7 @@ import {
   updateConversationLastMessage,
 } from "../repositories/messages.repository";
 import type { MessageContentType } from "../types/property-conversation.types";
-import type { PropertyConversationMessageRow } from "@/database/types/property-conversations";
+import type { PropertyConversationMessageRow } from "../types/property-conversation-rows";
 import { mapMessageRow } from "../utils/map-message";
 import { assertOpenConversationForMessaging } from "../utils/conversation-status-transitions";
 

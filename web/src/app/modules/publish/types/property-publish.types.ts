@@ -1,18 +1,8 @@
-export type PropertyType =
-  | "HOUSE"
-  | "APARTMENT"
-  | "LAND"
-  | "COMMERCIAL"
-  | "OFFICE";
-  
-export type ListingType =
-  | "SALE"
-  | "RENT"
-  | "TEMPORARY";
-
-export type PropertyCurrency = "USD" | "ARS";
-
-export const PROPERTY_CURRENCIES: PropertyCurrency[] = ["USD", "ARS"];
+import type {
+  PropertyCurrency,
+  PropertyOperationType,
+  PropertyType,
+} from "../../properties/types/property-primitives";
 
 export type PublishMode = "create" | "edit";
 
@@ -22,7 +12,7 @@ export interface PropertyPublishData {
   propertyId: string | null;
 
   propertyType: PropertyType | null;
-  listingType: ListingType | null;
+  listingType: PropertyOperationType | null;
 
   title: string;
   description: string;

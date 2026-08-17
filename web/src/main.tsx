@@ -41,6 +41,6 @@ if (typeof window !== "undefined") {
   if ("requestIdleCallback" in window) {
     window.requestIdleCallback(startAnalytics, { timeout: 3000 });
   } else {
-    window.setTimeout(startAnalytics, 2000);
+    setTimeout(startAnalytics, 2000);
   }
 }

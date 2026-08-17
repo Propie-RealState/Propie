@@ -285,7 +285,7 @@ export default function AdminDashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 11, fill: "#64748B" }} />
                   <YAxis tick={{ fontSize: 11, fill: "#64748B" }} allowDecimals={false} />
-                  <Tooltip labelFormatter={formatDate} contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                  <Tooltip labelFormatter={(label) => formatDate(String(label))} contentStyle={{ borderRadius: 8, fontSize: 12 }} />
                   <Area type="monotone" dataKey="count" stroke={COLORS.primary} fill={`${COLORS.primary}20`} strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -329,7 +329,7 @@ export default function AdminDashboard() {
             <ChartCard title="Usuarios por rol" empty={roleChartData.length === 0}>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
-                  <Pie data={roleChartData} dataKey="count" nameKey="role" cx="50%" cy="50%" outerRadius={70} label={({ role, count }) => `${role}: ${count}`}>
+                  <Pie data={roleChartData} dataKey="count" nameKey="role" cx="50%" cy="50%" outerRadius={70} label={(props) => { const { role, count } = props as unknown as { role: string; count: number }; return `${role}: ${count}`; }}>
                     {roleChartData.map((entry) => (
                       <Cell key={entry.role} fill={entry.fill} />
                     ))}

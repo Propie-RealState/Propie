@@ -7,7 +7,7 @@ import {
   cleanupTestUsers,
   registerUserViaApi,
 } from "../helpers/auth-fixtures";
-import { generateMediaToken } from "@/services/auth/jwt";
+import { generateMediaToken } from "@/modules/auth/services/jwt";
 
 describe("media capability tokens", () => {
   let app: Awaited<ReturnType<typeof buildApp>>;

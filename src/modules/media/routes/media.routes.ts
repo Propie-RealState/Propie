@@ -4,7 +4,7 @@ import { createSignedStorageUrl } from "@/lib/supabase";
 import { getCachedSignedStorageUrl } from "@/lib/storage/signed-url-cache";
 import { isMediaStoragePath } from "@/lib/storage/storage-reference";
 import { authMiddleware, optionalAuthMiddleware } from "@/middlewares/auth.middleware";
-import { generateMediaToken, verifyMediaToken } from "@/services/auth/jwt";
+import { generateMediaToken, verifyMediaToken } from "@/modules/auth/services/jwt";
 import {
   authorizeMediaAccess,
   legacyUploadContentType,

@@ -54,7 +54,6 @@ export default function RegisterPropie({
         sessionStorage.setItem("userType", "propie");
       }
     });
-    console.log(`Login con ${provider}`, provider);
     navigate("/registro/personal-data");
   };
 

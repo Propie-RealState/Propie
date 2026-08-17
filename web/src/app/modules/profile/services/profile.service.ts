@@ -9,7 +9,7 @@ export async function updateMyProfile(
   },
 ) {
 
-  return apiFetch(
+  return apiFetch<{ success: boolean }>(
     "/profile/me",
     {
       method: "PUT",

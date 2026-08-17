@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, Sparkles, ArrowRight, Eye } from "lucide-react";
-import { PropertyType } from "../types/property-publish.types";
+import { PropertyType } from "../../properties/types/property-primitives";
 import { usePropertyPublish } from "../context/PropertyPublishContext";
 import type { WizardFinalizationPresentation } from "../finalization/resolve-wizard-finalization";
 import { useAppTheme } from "../../../../theme/useAppTheme";

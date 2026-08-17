@@ -28,7 +28,7 @@ function hasAccessToken() {
 }
 
 async function fetchServerFavoriteIds(): Promise<string[]> {
-  const response = await apiFetch('/favorites');
+  const response = await apiFetch<{ data?: unknown }>('/favorites');
   return Array.isArray(response?.data)
     ? response.data.filter((id): id is string => typeof id === 'string')
     : [];

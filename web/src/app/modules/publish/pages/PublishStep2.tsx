@@ -358,8 +358,6 @@ export default function PublishStep2() {
   );
 
   const handleContinue = () => {
-    // TODO: Implementar navegación a siguiente paso
-    console.log("Fotos y videos:", mediaItems);
     if (nextPath) {
       navigate(nextPath);
     }

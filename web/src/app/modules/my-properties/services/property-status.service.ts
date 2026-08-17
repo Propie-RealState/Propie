@@ -8,10 +8,13 @@ export async function updatePropertyStatus(
   propertyId: string,
   status: PropertyStatus,
 ) {
-  const result = await apiFetch(`/properties/${propertyId}/status`, {
-    method: "PATCH",
-    body: JSON.stringify({ status }),
-  });
+  const result = await apiFetch<{ success: boolean }>(
+    `/properties/${propertyId}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+  );
 
   trackEvent(AnalyticsEvents.PROPERTY_UPDATED, { propertyId, status });
 
@@ -19,7 +22,10 @@ export async function updatePropertyStatus(
 }
 
 export async function subscribePropertyActiveAgain(propertyId: string) {
-  return apiFetch(`/properties/${propertyId}/status-subscriptions`, {
-    method: "POST",
-  });
+  return apiFetch<{ success: boolean }>(
+    `/properties/${propertyId}/status-subscriptions`,
+    {
+      method: "POST",
+    },
+  );
 }

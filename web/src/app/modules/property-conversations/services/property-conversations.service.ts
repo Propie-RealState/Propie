@@ -13,26 +13,29 @@ type ApiResponse<T> = {
 };
 
 export async function listPropertyConversations() {
-  const response = await apiFetch("/property-conversations") as ApiResponse<
-    PropertyConversation[]
-  >;
+  const response = await apiFetch<ApiResponse<PropertyConversation[]>>(
+    "/property-conversations",
+  );
 
   return response.data;
 }
 
 export async function listHistoricalPropertyConversations() {
-  const response = await apiFetch(
+  const response = await apiFetch<ApiResponse<PropertyConversation[]>>(
     "/property-conversations/historical",
-  ) as ApiResponse<PropertyConversation[]>;
+  );
 
   return response.data;
 }
 
 export async function startPropertyConversation(propertyId: string) {
-  const response = await apiFetch("/property-conversations", {
-    method: "POST",
-    body: JSON.stringify({ propertyId }),
-  }) as ApiResponse<PropertyConversation>;
+  const response = await apiFetch<ApiResponse<PropertyConversation>>(
+    "/property-conversations",
+    {
+      method: "POST",
+      body: JSON.stringify({ propertyId }),
+    },
+  );
 
   trackEvent(AnalyticsEvents.CONVERSATION_STARTED, {
     conversationType: "client_inquiry",
@@ -45,13 +48,16 @@ export async function startInternalPropertyConversation(
   propertyId: string,
   agentId?: string,
 ) {
-  const response = await apiFetch("/property-conversations/internal", {
-    method: "POST",
-    body: JSON.stringify({
-      propertyId,
-      ...(agentId ? { agentId } : {}),
-    }),
-  }) as ApiResponse<PropertyConversation>;
+  const response = await apiFetch<ApiResponse<PropertyConversation>>(
+    "/property-conversations/internal",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        propertyId,
+        ...(agentId ? { agentId } : {}),
+      }),
+    },
+  );
 
   trackEvent(AnalyticsEvents.CONVERSATION_STARTED, {
     conversationType: "internal",
@@ -61,9 +67,9 @@ export async function startInternalPropertyConversation(
 }
 
 export async function getPropertyConversation(conversationId: string) {
-  const response = await apiFetch(
+  const response = await apiFetch<ApiResponse<PropertyConversation>>(
     `/property-conversations/${conversationId}`,
-  ) as ApiResponse<PropertyConversation>;
+  );
 
   return response.data;
 }
@@ -87,9 +93,9 @@ export async function listPropertyConversationMessages(
     query ? `?${query}` : ""
   }`;
 
-  const response = await apiFetch(path) as ApiResponse<
-    PropertyConversationMessage[]
-  >;
+  const response = await apiFetch<ApiResponse<PropertyConversationMessage[]>>(
+    path,
+  );
 
   return response.data;
 }
@@ -98,13 +104,13 @@ export async function sendPropertyConversationMessage(
   conversationId: string,
   body: string,
 ) {
-  const response = await apiFetch(
+  const response = await apiFetch<ApiResponse<PropertyConversationMessage>>(
     `/property-conversations/${conversationId}/messages`,
     {
       method: "POST",
       body: JSON.stringify({ body }),
     },
-  ) as ApiResponse<PropertyConversationMessage>;
+  );
 
   trackEvent(AnalyticsEvents.MESSAGE_SENT);
 
@@ -112,13 +118,13 @@ export async function sendPropertyConversationMessage(
 }
 
 export async function markPropertyConversationRead(conversationId: string) {
-  const response = await apiFetch(
+  const response = await apiFetch<ApiResponse<{ conversationId: string }>>(
     `/property-conversations/${conversationId}/read`,
     {
       method: "POST",
       body: JSON.stringify({}),
     },
-  ) as ApiResponse<{ conversationId: string }>;
+  );
 
   return response.data;
 }

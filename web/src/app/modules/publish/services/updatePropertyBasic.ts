@@ -1,5 +1,5 @@
 import { apiFetch } from "../../../../lib/api";
-import type { PropertyCurrency } from "../types/property-publish.types";
+import type { PropertyCurrency } from "../../properties/types/property-primitives";
 
 export async function updatePropertyBasic(
   propertyId: string,
@@ -15,7 +15,7 @@ export async function updatePropertyBasic(
     operationType: string;
   },
 ) {
-  return apiFetch(`/properties/${propertyId}/basic`, {
+  return apiFetch<{ ok: boolean }>(`/properties/${propertyId}/basic`, {
     method: "PATCH",
 
     body: JSON.stringify(input),

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "@/app";
 import { getCronSecret } from "@/config/cron";
-import { generateAccessToken } from "@/services/auth/jwt";
+import { generateAccessToken } from "@/modules/auth/services/jwt";
 import {
   cleanupFixture,
   seedConversationFixture,

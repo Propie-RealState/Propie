@@ -4,7 +4,8 @@ export async function deletePropertyImage(
   propertyId: string,
   imageId: string,
 ) {
-  return apiFetch(`/properties/${propertyId}/images/${imageId}`, {
+  // 204 No Content — apiFetch resolves to null.
+  return apiFetch<null>(`/properties/${propertyId}/images/${imageId}`, {
     method: "DELETE",
   });
 }

@@ -4,7 +4,7 @@ import { canSendMessage } from "@/modules/property-conversations/repositories/ca
 import { appendConversationEvent } from "@/modules/property-conversations/services/append-conversation-event.service";
 import { getConversationContext } from "@/modules/property-conversations/repositories/participants.repository";
 
-import type { PropertyVisitRow } from "@/database/types/property-visits";
+import type { PropertyVisitRow } from "../types/visit-rows";
 
 function formatScheduledAt(scheduledAt: string) {
   return new Date(scheduledAt).toLocaleString("es-AR", {

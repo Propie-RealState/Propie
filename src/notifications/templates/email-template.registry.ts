@@ -105,12 +105,6 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<
   },
 };
 
-/** @deprecated Use EMAIL_TEMPLATE instead. */
-export const EMAIL_TEMPLATE_IDS = EMAIL_TEMPLATE;
-
-/** @deprecated Use EMAIL_TEMPLATE_REGISTRY values. */
-export const EMAIL_TEMPLATE_CATALOG = Object.values(EMAIL_TEMPLATE_REGISTRY);
-
 export function resolveEmailTemplate(
   templateId: EmailTemplateId,
 ): EmailTemplateDefinition {

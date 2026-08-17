@@ -84,7 +84,9 @@ export type AdminBIData = {
 };
 
 export async function fetchAdminBI(period: HealthPeriod = "30d"): Promise<AdminBIData> {
-  const response = await apiFetch(`/admin/analytics/bi?period=${period}`);
+  const response = await apiFetch<{ success: boolean; data: AdminBIData }>(
+    `/admin/analytics/bi?period=${period}`,
+  );
   return response.data;
 }
 

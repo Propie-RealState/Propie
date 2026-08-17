@@ -10,11 +10,11 @@ import zlib from "node:zlib";
 
 import {
   authRoutes,
-} from "./routes/auth.routes";
+} from "./modules/auth/routes/auth.routes";
 
 import {
   registerRoute,
-} from "./routes/register.route";
+} from "./modules/auth/routes/register.route";
 
 import {
   propertiesRoutes,

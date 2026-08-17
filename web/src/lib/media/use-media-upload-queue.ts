@@ -77,16 +77,13 @@ export function useMediaUploadQueue({
       const files = batch.map((item) => item.file);
 
       try {
-        const result =
-          type === "image"
-            ? await uploadImages(propertyId, files)
-            : await uploadVideos(propertyId, files);
-
-        await onUploaded(
-          type === "image"
-            ? { images: result.images }
-            : { videos: result.videos },
-        );
+        if (type === "image") {
+          const result = await uploadImages(propertyId, files);
+          await onUploaded({ images: result.images });
+        } else {
+          const result = await uploadVideos(propertyId, files);
+          await onUploaded({ videos: result.videos });
+        }
 
         removePending(batch.map((item) => item.localId));
       } catch (error) {

@@ -5,6 +5,15 @@ import type {
 
 type MainGoal = 'PUBLISH' | 'EXPLORE';
 
+/** POST /auth/register reply: { success, data: { email, requiresVerification } }. */
+export type RegisterApiResponse = {
+  success: boolean;
+  data?: {
+    email?: string;
+    requiresVerification?: boolean;
+  };
+};
+
 /**
  * Cuerpo limpio para POST /auth/register (solo campos del schema).
  */

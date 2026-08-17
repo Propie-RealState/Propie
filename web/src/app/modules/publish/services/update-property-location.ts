@@ -14,6 +14,7 @@ export async function updatePropertyLocation(
   propertyId: string,
   input: UpdatePropertyLocationInput
 ) {
+  // Reply is the raw updated-location row (no envelope); callers ignore it.
   return apiFetch(
     `/properties/${propertyId}/location`,
     {

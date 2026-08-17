@@ -4,7 +4,7 @@ import type {
     PropertyImageDTO,
     PropertyOwnerInfoDTO,
   } from "../types/property-details.dto";
-import type { PropertyCurrency } from "../../publish/types/property-publish.types";
+import type { PropertyCurrency } from "../../properties/types/property-primitives";
 import { resolveMediaUrl } from "../../../../lib/api-base";
 
 function normalizeCurrency(

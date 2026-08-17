@@ -248,7 +248,6 @@ export function AccountCreationForm({
           <input
             type="checkbox"
             checked={data.acceptTerms}
-            data-testid="register-field-acceptTerms"
             onChange={(e) => {
               updateData({ acceptTerms: e.target.checked });
               validation.handleChange("acceptTerms", e.target.checked);
@@ -267,7 +266,6 @@ export function AccountCreationForm({
           <input
             type="checkbox"
             checked={data.acceptPrivacy}
-            data-testid="register-field-acceptPrivacy"
             onChange={(e) => {
               updateData({ acceptPrivacy: e.target.checked });
               validation.handleChange("acceptPrivacy", e.target.checked);

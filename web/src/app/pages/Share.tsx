@@ -60,12 +60,13 @@ export default function Share() {
       return;
     }
 
+    const propertyId = id;
     let cancelled = false;
 
     async function loadProperty() {
       setLoading(true);
       try {
-        const data = await getPropertyById(id);
+        const data = await getPropertyById(propertyId);
         if (!cancelled) {
           setProperty(data);
         }

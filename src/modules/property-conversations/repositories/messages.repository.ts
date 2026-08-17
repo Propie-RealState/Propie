@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { db } from "@/database/client";
 
-import type { PropertyConversationMessageRow } from "@/database/types/property-conversations";
+import type { PropertyConversationMessageRow } from "../types/property-conversation-rows";
 
 export async function insertConversationMessage(
   input: {

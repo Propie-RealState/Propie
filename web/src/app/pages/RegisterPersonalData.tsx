@@ -104,7 +104,7 @@ export default function RegisterPersonalData() {
 
   const fieldState = (field: string) => {
     if (validation.showError(field) || fileErrors[field]) return "error" as const;
-    const value = (data as Record<string, string>)[field];
+    const value = (data as unknown as Record<string, string>)[field];
     if (value && !validation.getError(field)) return "success" as const;
     if (field === "dniFrontImage" && dniFront) return "success" as const;
     if (field === "dniBackImage" && dniBack) return "success" as const;

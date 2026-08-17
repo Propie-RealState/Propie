@@ -31,7 +31,10 @@ const SEGMENTS: SegmentOption[] = [
 
 async function enrichVisits(visits: Visit[]) {
   const displayByVisitId: Record<string, VisitDisplayInfo> = {};
-  const propertyCache = new Map<string, Awaited<ReturnType<typeof getPropertyById>>>();
+  const propertyCache = new Map<
+    string,
+    Awaited<ReturnType<typeof getPropertyById>> | null
+  >();
   const userCache = new Map<
     string,
     Awaited<ReturnType<typeof getUserPublicProfile>>

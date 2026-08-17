@@ -5,7 +5,7 @@ import type {
 
 import {
   verifyAccessToken,
-} from '../services/auth/jwt';
+} from '@/modules/auth/services/jwt';
 
 
 

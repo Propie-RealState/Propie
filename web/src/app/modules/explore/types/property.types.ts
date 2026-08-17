@@ -1,4 +1,4 @@
-import type { PropertyCurrency } from "../../publish/types/property-publish.types";
+import type { PropertyCurrency } from "../../properties/types/property-primitives";
 
 export interface Property {
   id: string;

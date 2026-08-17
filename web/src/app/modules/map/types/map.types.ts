@@ -1,4 +1,8 @@
-import type { PropertyCurrency } from "../../publish/types/property-publish.types";
+import type {
+  PropertyCurrency,
+  PropertyOperationType,
+  PropertyType,
+} from "../../properties/types/property-primitives";
 
 export type MapMode =
   | "explore"
@@ -12,8 +16,8 @@ export type MapBounds = {
 };
 
 export type MapFilters = {
-  operationType?: "SALE" | "RENT" | "TEMPORARY";
-  propertyType?: "HOUSE" | "APARTMENT" | "LAND" | "COMMERCIAL" | "OFFICE";
+  operationType?: PropertyOperationType;
+  propertyType?: PropertyType;
   minPrice?: number;
   maxPrice?: number;
 };

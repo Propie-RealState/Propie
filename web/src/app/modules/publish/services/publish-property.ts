@@ -7,7 +7,7 @@ export async function publishProperty(
   propertyId: string
 ) {
 
-    const result = await apiFetch(
+    const result = await apiFetch<{ success: boolean }>(
         `/properties/${propertyId}/publish`,
         {
           method: "PATCH",

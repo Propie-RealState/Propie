@@ -16,7 +16,7 @@ import { clearMediaToken } from "../lib/media/media-token";
 
 
 
-type User = {
+export type User = {
 
   id: string;
 
@@ -135,7 +135,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
 
-    const response = await apiFetch("/auth/me");
+    const response = await apiFetch<{ success: boolean; data?: User }>(
+      "/auth/me",
+    );
 
 
 
@@ -258,6 +260,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       if (storedRefreshToken) {
+        // Intentional raw fetch (Phase 2H.2 exception): logout is a
+        // best-effort revocation call. apiFetch would attach the (possibly
+        // expired) access token and, on 401, trigger refresh + retry and a
+        // redirect side effect — undesirable mid-logout.
         await fetch(`${API_URL}/auth/logout`, {
           method: "POST",
           headers: {

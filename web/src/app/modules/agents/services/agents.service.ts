@@ -1,6 +1,12 @@
 import { apiFetch } from "../../../../lib/api";
-import { API_URL } from "../../../../lib/api-base";
 import type { PropertyDTO } from "../../explore/types/property.dto";
+
+/**
+ * The public agent/profile endpoints set `Cache-Control: public, max-age=300`
+ * (applyPublicReadCache). Overriding apiFetch's `no-store` default keeps the
+ * browser HTTP cache in play, matching the previous raw-fetch behavior.
+ */
+const PUBLIC_READ_OPTIONS: RequestInit = { cache: "default" };
 
 export type AgentReview = {
   id: string;
@@ -65,12 +71,11 @@ export async function getAgentCommercializedProperties(
   agentId: string,
 ): Promise<PropertyDTO[]> {
   try {
-    const response = await fetch(
-      `${API_URL}/agents/${agentId}/commercialized-properties`,
+    const response = await apiFetch<{ success: boolean; data?: PropertyDTO[] }>(
+      `/agents/${agentId}/commercialized-properties`,
+      PUBLIC_READ_OPTIONS,
     );
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.data ?? [];
+    return response.data ?? [];
   } catch {
     return [];
   }
@@ -80,12 +85,11 @@ export async function getOwnerPublishedProperties(
   ownerId: string,
 ): Promise<PropertyDTO[]> {
   try {
-    const response = await fetch(
-      `${API_URL}/agents/users/${ownerId}/published-properties`,
+    const response = await apiFetch<{ success: boolean; data?: PropertyDTO[] }>(
+      `/agents/users/${ownerId}/published-properties`,
+      PUBLIC_READ_OPTIONS,
     );
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.data ?? [];
+    return response.data ?? [];
   } catch {
     return [];
   }
@@ -97,10 +101,11 @@ export async function getAgentPublicProfile(
   agentId: string,
 ): Promise<AgentPublicProfile | null> {
   try {
-    const response = await fetch(`${API_URL}/agents/${agentId}/profile`);
-    if (!response.ok) return null;
-    const data = await response.json();
-    return data.data ?? null;
+    const response = await apiFetch<{
+      success: boolean;
+      data?: AgentPublicProfile | null;
+    }>(`/agents/${agentId}/profile`, PUBLIC_READ_OPTIONS);
+    return response.data ?? null;
   } catch {
     return null;
   }
@@ -112,10 +117,11 @@ export async function getUserPublicProfile(
   userId: string,
 ): Promise<UserPublicProfile | null> {
   try {
-    const response = await fetch(`${API_URL}/agents/users/${userId}/public`);
-    if (!response.ok) return null;
-    const data = await response.json();
-    return data.data ?? null;
+    const response = await apiFetch<{
+      success: boolean;
+      data?: UserPublicProfile | null;
+    }>(`/agents/users/${userId}/public`, PUBLIC_READ_OPTIONS);
+    return response.data ?? null;
   } catch {
     return null;
   }
@@ -129,12 +135,11 @@ export async function getUserReviews(
   offset = 0,
 ): Promise<AgentReview[]> {
   try {
-    const response = await fetch(
-      `${API_URL}/agents/users/${userId}/reviews?limit=${limit}&offset=${offset}`,
+    const response = await apiFetch<{ success: boolean; data?: AgentReview[] }>(
+      `/agents/users/${userId}/reviews?limit=${limit}&offset=${offset}`,
+      PUBLIC_READ_OPTIONS,
     );
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.data ?? [];
+    return response.data ?? [];
   } catch {
     return [];
   }
@@ -154,7 +159,7 @@ export async function checkCanReview(
 
   try {
     const params = propertyId ? `?propertyId=${propertyId}` : "";
-    const data = await apiFetch(
+    const data = await apiFetch<{ success: boolean; data?: CanReviewResult }>(
       `/agents/users/${targetUserId}/can-review${params}`,
     );
     return data.data ?? fallback;
@@ -171,14 +176,17 @@ export async function createUserReview(input: {
   rating: number;
   comment?: string | null;
 }) {
-  return apiFetch(`/agents/users/${input.targetUserId}/reviews`, {
-    method: "POST",
-    body: JSON.stringify({
-      propertyId: input.propertyId,
-      rating: input.rating,
-      comment: input.comment ?? null,
-    }),
-  });
+  return apiFetch<{ success: boolean; data?: AgentReview }>(
+    `/agents/users/${input.targetUserId}/reviews`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        propertyId: input.propertyId,
+        rating: input.rating,
+        comment: input.comment ?? null,
+      }),
+    },
+  );
 }
 
 // ─── Legacy: create agent review ─────────────────────────────────────────────

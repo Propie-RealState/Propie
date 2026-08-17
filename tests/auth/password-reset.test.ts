@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "@/app";
 import { db } from "@/database/client";
-import { hashToken } from "@/services/auth/session";
+import { hashToken } from "@/modules/auth/services/session";
 import {
   cleanupTestUsers,
   loginViaApi,

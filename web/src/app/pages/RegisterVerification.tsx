@@ -8,7 +8,10 @@ import { useAuth } from "../../context/AuthContext";
 import { getAppTheme } from "../../theme/app-theme";
 import { apiFetch } from "../../lib/api";
 import { RegisterSuccessOverlay } from "../components/register/RegisterSuccessOverlay";
-import { REGISTER_COMPLETION } from "../components/register/registerCompletionTheme";
+import {
+  REGISTER_COMPLETION,
+  type RegisterCompletionVariant,
+} from "../components/register/registerCompletionTheme";
 import { completeSignupSession } from "../../features/register/complete-signup-session";
 import {
   FieldError,
@@ -56,12 +59,11 @@ export default function RegisterVerification() {
   const handleBlurRef = useRef<(field: string) => void>(() => {});
 
   const theme = getAppTheme(data.role === "AGENT");
-  const successVariant =
-    data.role === "AGENT"
-      ? "AGENT"
-      : data.role === "CLIENT"
-        ? "CLIENT"
-        : "OWNER";
+  // CLIENT intentionally uses the OWNER completion theme (see successCopy);
+  // REGISTER_COMPLETION has no CLIENT entry, so passing "CLIENT" would crash
+  // the overlay at render time.
+  const successVariant: RegisterCompletionVariant =
+    data.role === "AGENT" ? "AGENT" : "OWNER";
 
   const getValues = useCallback(() => ({ verificationCode: emailCode }), [emailCode]);
   const validateAll = useCallback(() => validateVerificationStep(emailCode), [emailCode]);

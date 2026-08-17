@@ -63,7 +63,7 @@ export async function getMediaToken(): Promise<string | null> {
 
   inflight = (async () => {
     try {
-      const result = (await apiFetch("/media/token")) as { token?: string } | null;
+      const result = await apiFetch<{ token?: string } | null>("/media/token");
       const token = result?.token;
 
       if (!token) {

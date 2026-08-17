@@ -1,26 +1,11 @@
-import { API_URL } from "../../../../lib/api-base";
+import { apiFetch } from "../../../../lib/api";
 
 export async function updatePropertyImageCover(
-    propertyId: string,
-    imageId: string,
-  ) {
-    const accessToken =
-      localStorage.getItem("accessToken");
-  
-    const response = await fetch(
-      `${API_URL}/properties/${propertyId}/images/${imageId}/cover`,
-      {
-        method: "PATCH",
-  
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      },
-    );
-  
-    if (!response.ok) {
-      throw new Error(
-        "Update cover failed",
-      );
-    }
-  }
+  propertyId: string,
+  imageId: string,
+) {
+  // Backend replies 204 No Content; apiFetch resolves to null.
+  await apiFetch<null>(`/properties/${propertyId}/images/${imageId}/cover`, {
+    method: "PATCH",
+  });
+}

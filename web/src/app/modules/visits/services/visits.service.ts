@@ -38,23 +38,23 @@ export async function listVisits(params?: {
   const query = search.toString();
   const path = `/property-visits${query ? `?${query}` : ""}`;
 
-  const response = (await apiFetch(path)) as ApiResponse<Visit[]>;
+  const response = await apiFetch<ApiResponse<Visit[]>>(path);
   return response.data;
 }
 
 export async function getVisit(visitId: string) {
-  const response = (await apiFetch(
+  const response = await apiFetch<ApiResponse<Visit>>(
     `/property-visits/${visitId}`,
-  )) as ApiResponse<Visit>;
+  );
 
   return response.data;
 }
 
 export async function createVisit(input: CreateVisitInput) {
-  const response = (await apiFetch("/property-visits", {
+  const response = await apiFetch<ApiResponse<Visit>>("/property-visits", {
     method: "POST",
     body: JSON.stringify(input),
-  })) as ApiResponse<Visit>;
+  });
 
   trackEvent(AnalyticsEvents.VISIT_CREATED, { conversationId: input.conversationId });
 
@@ -62,10 +62,13 @@ export async function createVisit(input: CreateVisitInput) {
 }
 
 export async function confirmVisit(visitId: string) {
-  const response = (await apiFetch(`/property-visits/${visitId}/confirm`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  })) as ApiResponse<Visit>;
+  const response = await apiFetch<ApiResponse<Visit>>(
+    `/property-visits/${visitId}/confirm`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+  );
 
   trackEvent(AnalyticsEvents.VISIT_CONFIRMED, { visitId });
 
@@ -76,19 +79,25 @@ export async function rescheduleVisit(
   visitId: string,
   input: RescheduleVisitInput,
 ) {
-  const response = (await apiFetch(`/property-visits/${visitId}/reschedule`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  })) as ApiResponse<Visit>;
+  const response = await apiFetch<ApiResponse<Visit>>(
+    `/property-visits/${visitId}/reschedule`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
 
   return response.data;
 }
 
 export async function cancelVisit(visitId: string, input?: CancelVisitInput) {
-  const response = (await apiFetch(`/property-visits/${visitId}/cancel`, {
-    method: "POST",
-    body: JSON.stringify(input ?? {}),
-  })) as ApiResponse<Visit>;
+  const response = await apiFetch<ApiResponse<Visit>>(
+    `/property-visits/${visitId}/cancel`,
+    {
+      method: "POST",
+      body: JSON.stringify(input ?? {}),
+    },
+  );
 
   trackEvent(AnalyticsEvents.VISIT_CANCELLED, { visitId });
 
@@ -96,10 +105,13 @@ export async function cancelVisit(visitId: string, input?: CancelVisitInput) {
 }
 
 export async function completeVisit(visitId: string) {
-  const response = (await apiFetch(`/property-visits/${visitId}/complete`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  })) as ApiResponse<Visit>;
+  const response = await apiFetch<ApiResponse<Visit>>(
+    `/property-visits/${visitId}/complete`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+  );
 
   trackEvent(AnalyticsEvents.VISIT_COMPLETED, { visitId });
 
@@ -120,6 +132,6 @@ export async function getVisitAnalytics(params?: { from?: string; to?: string })
   const query = search.toString();
   const path = `/property-visits/analytics${query ? `?${query}` : ""}`;
 
-  const response = (await apiFetch(path)) as ApiResponse<VisitAnalytics>;
+  const response = await apiFetch<ApiResponse<VisitAnalytics>>(path);
   return response.data;
 }

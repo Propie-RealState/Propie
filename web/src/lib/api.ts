@@ -1,11 +1,18 @@
 import { API_URL } from "./api-base";
 import { clearMediaToken } from "./media/media-token";
 
-export async function apiFetch(
+/**
+ * Typed API client boundary.
+ *
+ * `T` is the parsed JSON response type. The default is `unknown`, so call
+ * sites that consume the response must pass an explicit response type
+ * (`apiFetch<MyResponse>(...)`) that reflects the actual backend contract.
+ */
+export async function apiFetch<T = unknown>(
   path: string,
   options?: RequestInit,
   _retry = false,
-) {
+): Promise<T> {
   const shouldRefreshSession =
     !path.startsWith("/auth/login") &&
     !path.startsWith("/auth/register") &&
@@ -109,7 +116,7 @@ export async function apiFetch(
       // RETRY ORIGINAL REQUEST
       // ================================================
 
-      return apiFetch(path, options, true);
+      return apiFetch<T>(path, options, true);
     } catch (error) {
       console.error("Refresh session failed", error);
 
@@ -147,11 +154,11 @@ export async function apiFetch(
  * Multipart upload with the same session refresh behaviour as apiFetch.
  * Does not set Content-Type — the browser sets the multipart boundary.
  */
-export async function uploadMultipart(
+export async function uploadMultipart<T = unknown>(
   path: string,
   formData: FormData,
   _retry = false,
-): Promise<unknown> {
+): Promise<T> {
   const accessToken = localStorage.getItem("accessToken");
 
   const response = await fetch(`${API_URL}${path}`, {
@@ -188,7 +195,7 @@ export async function uploadMultipart(
       localStorage.setItem("accessToken", refreshData.data.accessToken);
       localStorage.setItem("refreshToken", refreshData.data.refreshToken);
 
-      return uploadMultipart(path, formData, true);
+      return uploadMultipart<T>(path, formData, true);
     } catch (error) {
       console.error("Refresh session failed", error);
       localStorage.removeItem("accessToken");

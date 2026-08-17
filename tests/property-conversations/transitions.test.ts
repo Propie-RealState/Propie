@@ -21,7 +21,7 @@ import {
   getAllowedConversationStatusTransitions,
 } from "@/modules/property-conversations/utils/conversation-status-transitions";
 import { canSendMessage } from "@/modules/property-conversations/repositories/can-access-conversation.repository";
-import { generateAccessToken } from "@/services/auth/jwt";
+import { generateAccessToken } from "@/modules/auth/services/jwt";
 import {
   cleanupFixture,
   cleanupStartConversationProperty,

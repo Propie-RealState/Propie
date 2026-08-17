@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { db } from "@/database/client";
 
-import type { PropertyVisitEventRow } from "@/database/types/property-visits";
+import type { PropertyVisitEventRow } from "../types/visit-rows";
 
 import type { VisitActorRole, VisitEventType } from "../types/visit.types";
 

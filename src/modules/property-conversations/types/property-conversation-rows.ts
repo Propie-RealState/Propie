@@ -3,7 +3,7 @@ import type {
   ParticipantRole,
   PropertyConversationStatus,
   PropertyConversationType,
-} from "@/modules/property-conversations/types/property-conversation.types";
+} from "./property-conversation.types";
 
 export type PropertyConversationStatusRow = PropertyConversationStatus;
 

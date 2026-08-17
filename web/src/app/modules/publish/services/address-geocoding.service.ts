@@ -15,7 +15,7 @@ export async function searchAddressSuggestions(
         "5",
     });
 
-  return apiFetch(
+  return apiFetch<AddressSuggestionsResponse>(
     `/geocoding/search?${params.toString()}`,
     {
       signal,

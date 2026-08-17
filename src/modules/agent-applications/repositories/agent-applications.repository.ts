@@ -1,6 +1,4 @@
 import { db } from "@/database/client";
-import { deactivatePropertyAgentAssignment } from "@/modules/property-conversations/services/deactivate-property-agent.service";
-import { syncParticipantsOnAgentEnabled } from "@/modules/property-conversations/services/sync-participants.service";
 
 export async function createAgentApplicationRepository(input: {
   propertyId: string;
@@ -188,13 +186,6 @@ export async function updateOwnerAgentApplicationStatusRepository(input: {
 
     await client.query("COMMIT");
 
-    if (application && input.status === "ACCEPTED") {
-      await syncParticipantsOnAgentEnabled({
-        propertyId: application.property_id,
-        agentId: application.agent_id,
-      });
-    }
-
     return application ?? null;
   } catch (error) {
     await client.query("ROLLBACK");
@@ -234,14 +225,6 @@ export async function revokeOwnerAgentApplicationRepository(input: {
     const application = result.rows[0];
 
     await client.query("COMMIT");
-
-    if (application) {
-      await deactivatePropertyAgentAssignment({
-        propertyId: application.property_id,
-        agentId: application.agent_id,
-        deactivatedBy: input.ownerId,
-      });
-    }
 
     return application ?? null;
   } catch (error) {

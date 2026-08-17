@@ -2,12 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { getPublishedProperties } from "../services/explore.service";
 import type { Property } from "../types/property.types";
-import {
-  propertyQueryKeys,
-  publishedPropertiesKey,
-} from "../../properties/cache/property-query-cache";
+import { propertyQueryKeys } from "../../properties/cache/property-query-cache";
 
-export { publishedPropertiesKey, propertyQueryKeys };
+export { propertyQueryKeys };
 
 /**
  * Shared source of truth for the published-properties listing.

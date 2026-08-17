@@ -7,7 +7,7 @@ export async function updatePropertyAmenities(
   amenities: string[]
 ) {
 
-  return apiFetch(
+  return apiFetch<{ success: boolean }>(
     `/properties/${propertyId}/amenities`,
     {
       method: "PATCH",

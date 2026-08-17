@@ -1,6 +1,6 @@
 import { db } from "@/database/client";
 
-import type { PropertyConversationRow } from "@/database/types/property-conversations";
+import type { PropertyConversationRow } from "../types/property-conversation-rows";
 
 export type ConversationContext = {
   conversationId: string;
@@ -123,14 +123,6 @@ export function isOwnerObserver(
     && context.assignedAgentId != null
     && userId === context.ownerId
   );
-}
-
-/** @deprecated Use isWriteParticipant — kept for call sites during transition. */
-export async function isActiveParticipant(
-  userId: string,
-  context: ConversationContext,
-): Promise<boolean> {
-  return isWriteParticipant(userId, context);
 }
 
 export async function getActiveAgentIdsForProperty(

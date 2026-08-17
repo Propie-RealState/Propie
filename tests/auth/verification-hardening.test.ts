@@ -11,8 +11,8 @@ import {
 import { buildEmailRateLimitConfig } from "@/config/rate-limit";
 import {
   cleanupExpiredVerificationTokens,
-} from "@/services/auth/cleanup";
-import { hashToken } from "@/services/auth/session";
+} from "@/modules/auth/services/cleanup";
+import { hashToken } from "@/modules/auth/services/session";
 import {
   cleanupTestUsers,
   registerUnverifiedUserViaApi,

@@ -46,7 +46,6 @@ export default function RegisterAgente() {
       });
     });
     syncUserTypeFromRole("AGENT");
-    console.log(`Login con ${provider}`);
     navigate("/registro/personal-data");
   };
 

@@ -8,7 +8,10 @@ import { useAuth } from "../../context/AuthContext";
 import { REGISTER_COMPLETION } from "../components/register/registerCompletionTheme";
 import { RegisterSuccessOverlay } from "../components/register/RegisterSuccessOverlay";
 import { apiFetch } from "../../lib/api";
-import { buildRegisterPayload } from "../../lib/buildRegisterPayload";
+import {
+  buildRegisterPayload,
+  type RegisterApiResponse,
+} from "../../lib/buildRegisterPayload";
 import { getPendingAvatarFile } from "../../lib/pending-avatar";
 import {
   CharCounter,
@@ -76,7 +79,7 @@ export default function RegisterOwnerInfo() {
         "OWNER",
         "EXPLORE",
       );
-      const response = await apiFetch("/auth/register", {
+      const response = await apiFetch<RegisterApiResponse>("/auth/register", {
         method: "POST",
         body: JSON.stringify(payload),
       });

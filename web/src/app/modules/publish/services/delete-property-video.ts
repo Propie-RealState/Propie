@@ -4,7 +4,8 @@ export async function deletePropertyVideo(
   propertyId: string,
   videoId: string,
 ) {
-  return apiFetch(`/properties/${propertyId}/videos/${videoId}`, {
+  // 204 No Content — apiFetch resolves to null.
+  return apiFetch<null>(`/properties/${propertyId}/videos/${videoId}`, {
     method: "DELETE",
   });
 }

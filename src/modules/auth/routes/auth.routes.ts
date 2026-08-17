@@ -1,19 +1,19 @@
 import type { FastifyInstance } from "fastify";
 
-import { login } from "../services/auth/auth.service";
+import { login } from "../services/auth.service";
 
-import { refreshSession, RefreshSessionError } from "../services/auth/refresh";
+import { refreshSession, RefreshSessionError } from "../services/refresh";
 
-import { authMiddleware } from "../middlewares/auth.middleware";
+import { authMiddleware } from "@/middlewares/auth.middleware";
 
-import { roleMiddleware } from "../middlewares/role.middleware";
+import { roleMiddleware } from "@/middlewares/role.middleware";
 
-import { logoutSession } from "../services/auth/logout";
+import { logoutSession } from "../services/logout";
 
 import {
   requestPasswordReset,
   resetPasswordWithToken,
-} from "../services/auth/password-reset.service";
+} from "../services/password-reset.service";
 
 import {
   ForgotPasswordSchema,
@@ -22,7 +22,7 @@ import {
   ResetPasswordSchema,
   ResendVerificationSchema,
   VerifyEmailSchema,
-} from "../modules/auth/schemas/auth.schema";
+} from "../schemas/auth.schema";
 import { z } from "zod";
 
 import { rateLimitByEmailRouteConfig, rateLimitRouteConfig } from "@/config/rate-limit";
@@ -30,13 +30,13 @@ import { rateLimitByEmailRouteConfig, rateLimitRouteConfig } from "@/config/rate
 import {
   resendEmailVerificationCode,
   verifyEmailWithCode,
-} from "@/services/auth/email-verification.service";
+} from "../services/email-verification.service";
 
-import { getMyProfile } from "../modules/profiles/services/profile.service";
+import { getMyProfile } from "@/modules/profiles/services/profile.service";
 
-import { buildAuthUserPayload } from "../modules/profiles/utils/map-profile";
+import { buildAuthUserPayload } from "@/modules/profiles/utils/map-profile";
 
-import { findAgentStatsRepository } from "../modules/profiles/repositories/profiles.repository";
+import { findAgentStatsRepository } from "@/modules/profiles/repositories/profiles.repository";
 
 // ========================================================
 // AUTH ROUTES

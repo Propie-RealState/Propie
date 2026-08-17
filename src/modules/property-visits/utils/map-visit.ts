@@ -2,7 +2,7 @@ import type {
   PropertyVisitEventRow,
   PropertyVisitReminderRow,
   PropertyVisitRow,
-} from "@/database/types/property-visits";
+} from "../types/visit-rows";
 
 import type {
   Visit,

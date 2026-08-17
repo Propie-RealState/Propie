@@ -9,7 +9,8 @@ export async function updatePropertyMediaOrder(
   propertyId: string,
   media: MediaOrderItem[],
 ) {
-  return apiFetch(`/properties/${propertyId}/media/order`, {
+  // 204 No Content — apiFetch resolves to null.
+  return apiFetch<null>(`/properties/${propertyId}/media/order`, {
     method: "PATCH",
     body: JSON.stringify({ media }),
   });

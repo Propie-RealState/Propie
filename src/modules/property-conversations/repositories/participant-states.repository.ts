@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 
 import { db } from "@/database/client";
 
-import type { PropertyConversationParticipantStateRow } from "@/database/types/property-conversations";
+import type { PropertyConversationParticipantStateRow } from "../types/property-conversation-rows";
 
 export async function getParticipantState(input: {
   userId: string;
@@ -62,9 +62,6 @@ export async function ensureParticipantStates(input: {
     );
   }
 }
-
-/** @deprecated Use ensureParticipantStates — does not clear revoked_at */
-export const upsertParticipantStates = ensureParticipantStates;
 
 export async function reinstateParticipantState(input: {
   conversationId: string;

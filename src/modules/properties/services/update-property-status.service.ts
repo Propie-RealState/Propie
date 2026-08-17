@@ -13,6 +13,10 @@ import {
 } from "../utils/property-status-transitions";
 import { PropertyDeletedError } from "../utils/assert-property-owner";
 import { notifyPropertyActiveAgain } from "@/modules/notifications/services/notification-dispatch.service";
+import {
+  findPendingStatusSubscriptionUserIdsRepository,
+  markStatusSubscriptionsNotifiedRepository,
+} from "../repositories/property-status-subscriptions.repository";
 import { runInBackground } from "@/lib/async/run-in-background";
 
 type Input = {
@@ -65,9 +69,22 @@ export async function updatePropertyStatusService(input: Input) {
     previousStatus === PROPERTY_STATUSES.PAUSED &&
     input.status === PROPERTY_STATUSES.ACTIVE
   ) {
-    runInBackground("status:notify-active-again", () =>
-      notifyPropertyActiveAgain(input.propertyId),
-    );
+    runInBackground("status:notify-active-again", async () => {
+      const userIds = await findPendingStatusSubscriptionUserIdsRepository(
+        input.propertyId,
+      );
+
+      if (userIds.length === 0) {
+        return;
+      }
+
+      await notifyPropertyActiveAgain({
+        propertyId: input.propertyId,
+        userIds,
+      });
+
+      await markStatusSubscriptionsNotifiedRepository(input.propertyId);
+    });
   }
 
   return updated;

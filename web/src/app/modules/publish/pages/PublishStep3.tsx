@@ -9,7 +9,10 @@ import { usePropertyPublish } from "../context/PropertyPublishContext";
 import { updatePropertyBasic } from "../services/updatePropertyBasic";
 import { useAppTheme, useIsAgent } from "../../../../theme/useAppTheme";
 import { amenitiesMap } from "../mappers/map-amenities-to-api";
-import type { PropertyCurrency } from "../types/property-publish.types";
+import {
+  PROPERTY_CURRENCIES,
+  type PropertyCurrency,
+} from "../../properties/types/property-primitives";
 import { getNextPublishWizardPath } from "../publish-wizard-steps";
 import { showToast } from "../../../../lib/toast";
 import { getApiErrorMessage } from "../../../../lib/api-error-message";
@@ -388,7 +391,7 @@ export default function PublishStep3() {
                     "linear-gradient(180deg, #fafafa 0%, #f3f3f5 100%)",
                 }}
               >
-                {(["USD", "ARS"] as PropertyCurrency[]).map((currency) => {
+                {PROPERTY_CURRENCIES.map((currency) => {
                   const isActive = formData.currency === currency;
 
                   return (

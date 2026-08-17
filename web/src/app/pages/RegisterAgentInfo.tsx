@@ -6,7 +6,10 @@ import React from "react";
 import { useRegister } from "../../context/RegisterContext";
 import { useAuth } from "../../context/AuthContext";
 import { apiFetch } from "../../lib/api";
-import { buildRegisterPayload } from "../../lib/buildRegisterPayload";
+import {
+  buildRegisterPayload,
+  type RegisterApiResponse,
+} from "../../lib/buildRegisterPayload";
 import { RegisterSuccessOverlay } from "../components/register/RegisterSuccessOverlay";
 import { REGISTER_COMPLETION } from "../components/register/registerCompletionTheme";
 import { getPendingAvatarFile, clearPendingAvatarFile } from "../../lib/pending-avatar";
@@ -115,7 +118,7 @@ export default function RegisterAgentInfo() {
         "EXPLORE"
       );
 
-      const response = await apiFetch("/auth/register", {
+      const response = await apiFetch<RegisterApiResponse>("/auth/register", {
         method: "POST",
         body: JSON.stringify(payload),
       });

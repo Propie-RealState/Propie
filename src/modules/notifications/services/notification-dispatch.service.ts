@@ -12,18 +12,18 @@ import {
   findFavoriteUserIdsByPropertyRepository,
   findUsersNearPropertyRepository,
 } from "../repositories/notifications.repository";
-import {
-  findPendingStatusSubscriptionUserIdsRepository,
-  markStatusSubscriptionsNotifiedRepository,
-} from "@/modules/properties/repositories/property-status-subscriptions.repository";
-import {
-  DEFAULT_PROPERTY_CURRENCY,
-  formatPropertyPriceLabel,
-  type PropertyCurrency,
-} from "@/modules/properties/types/property-currency.types";
-
 function uniqueUserIds(userIds: string[]) {
   return [...new Set(userIds)];
+}
+
+const FALLBACK_PRICE_CURRENCY = "USD";
+
+function formatPriceLabel(price: number, currency: string) {
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(price);
 }
 
 async function getPropertySummary(propertyId: string) {
@@ -101,16 +101,18 @@ export async function notifyPropertyPublished(propertyId: string) {
   await notifyNewPropertyNearby(propertyId);
 }
 
-export async function notifyPropertyActiveAgain(propertyId: string) {
+export async function notifyPropertyActiveAgain(input: {
+  propertyId: string;
+  userIds: string[];
+}) {
+  const { propertyId } = input;
   const property = await getPropertySummary(propertyId);
 
   if (!property) {
     return [];
   }
 
-  const userIds = uniqueUserIds(
-    await findPendingStatusSubscriptionUserIdsRepository(propertyId),
-  );
+  const userIds = uniqueUserIds(input.userIds);
 
   if (userIds.length === 0) {
     return [];
@@ -132,10 +134,7 @@ export async function notifyPropertyActiveAgain(propertyId: string) {
     },
   }));
 
-  const notifications = await createNotifications(inputs);
-  await markStatusSubscriptionsNotifiedRepository(propertyId);
-
-  return notifications;
+  return createNotifications(inputs);
 }
 
 export async function notifyFavoriteUsersOfPropertyChange(input: {
@@ -174,26 +173,26 @@ export async function notifyPropertyPriceChanged(input: {
   propertyId: string;
   oldPrice: number;
   newPrice: number;
-  oldCurrency?: PropertyCurrency;
-  newCurrency?: PropertyCurrency;
+  oldCurrency?: string;
+  newCurrency?: string;
   excludeUserId?: string;
 }) {
   const property = await getPropertySummary(input.propertyId);
   const newCurrency =
     input.newCurrency ??
     property?.currency ??
-    DEFAULT_PROPERTY_CURRENCY;
+    FALLBACK_PRICE_CURRENCY;
   const oldCurrency =
     input.oldCurrency ??
     property?.currency ??
-    DEFAULT_PROPERTY_CURRENCY;
+    FALLBACK_PRICE_CURRENCY;
   const title = "Cambio de precio";
   const propertyTitle = property?.title || "Una propiedad guardada";
-  const newPriceLabel = formatPropertyPriceLabel(
+  const newPriceLabel = formatPriceLabel(
     input.newPrice,
     newCurrency,
   );
-  const oldPriceLabel = formatPropertyPriceLabel(
+  const oldPriceLabel = formatPriceLabel(
     input.oldPrice,
     oldCurrency,
   );

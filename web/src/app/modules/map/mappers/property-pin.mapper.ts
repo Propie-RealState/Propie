@@ -1,6 +1,6 @@
 import { resolveMediaUrl } from "../../../../lib/api-base";
 import type { PropertyPin } from "../types/map.types";
-import type { PropertyCurrency } from "../../publish/types/property-publish.types";
+import type { PropertyCurrency } from "../../properties/types/property-primitives";
 
 type PropertyPinDto = {
   type: "property";

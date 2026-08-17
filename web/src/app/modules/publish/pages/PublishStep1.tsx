@@ -5,9 +5,9 @@ import { PublishWizardLayout } from "../components/PublishWizardLayout";
 import { usePropertyPublish } from "../context/PropertyPublishContext";
 import React from "react";
 import { updatePropertyBasic } from "../services/updatePropertyBasic";
-import { PropertyType } from "../types/property-publish.types";
+import { PropertyType } from "../../properties/types/property-primitives";
 import { createProperty } from "../services/create-property";
-import type { ListingType } from "../types/property-publish.types";
+import type { PropertyOperationType } from "../../properties/types/property-primitives";
 import { useAppTheme, useIsAgent } from "../../../../theme/useAppTheme";
 import { PublishLocationPicker } from "../components/PublishLocationPicker";
 import { updatePropertyLocation } from "../services/update-property-location";
@@ -36,7 +36,7 @@ export default function PublishStep1() {
 
   useEffect(() => {
     if (data.listingType) {
-      const reverseListingTypeMap: Record<ListingType, OperationType> = {
+      const reverseListingTypeMap: Record<PropertyOperationType, OperationType> = {
         SALE: "venta",
         RENT: "alquiler",
         TEMPORARY: "temporario",

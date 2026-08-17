@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp } from "@/app";
 import { db } from "@/database/client";
-import { generateAccessToken } from "@/services/auth/jwt";
+import { generateAccessToken } from "@/modules/auth/services/jwt";
 import {
   cleanupStartConversationProperty,
   seedStartConversationProperty,

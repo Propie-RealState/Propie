@@ -13,7 +13,7 @@ import {
   getAllowedVisitStatusTransitions,
   VisitStatusTransitionError,
 } from "@/modules/property-visits/utils/visit-status-transitions";
-import { generateAccessToken } from "@/services/auth/jwt";
+import { generateAccessToken } from "@/modules/auth/services/jwt";
 import {
   cleanupFixture,
   seedClientAgentConversationFixture,
