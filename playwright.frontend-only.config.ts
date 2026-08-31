@@ -18,7 +18,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm -C web exec vite --host 127.0.0.1 --port 5173 --strictPort",
+    command: "pnpm -C apps/web exec vite --host 127.0.0.1 --port 5173 --strictPort",
     url: "http://127.0.0.1:5173",
     reuseExistingServer: true,
     timeout: 120_000,

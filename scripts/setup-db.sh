@@ -18,7 +18,7 @@ fi
 DB_USER=propie
 DB_NAME=propie_db
 
-SCHEMA_PATH=src/database/schemas
+SCHEMA_PATH=apps/api/src/database/schemas
 
 echo "Running database schemas..."
 echo ""

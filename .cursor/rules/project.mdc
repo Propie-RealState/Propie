@@ -3,15 +3,23 @@
 This is a real estate marketplace platform.
 
 Tech Stack:
-- Next.js
+- Fastify (API)
+- React SPA (Vite)
 - TypeScript
-- GraphQL
-- Supabase
-- PostgreSQL
-- Tailwind
+- PostgreSQL + PostGIS
+- Supabase Storage
+- TailwindCSS
+- React Query
 - Playwright
+- pnpm workspace monorepo
 
 Architecture:
+- apps/api — Fastify backend (modules: properties, conversations, visits, agents, auth, notifications, media, admin)
+- apps/web — Vite React SPA (feature modules under app/modules/)
+- packages/registration — shared validation limits
+- e2e/ — Playwright cross-app tests
+
+Roles:
 - Owner
 - Agent
 - Client
@@ -19,7 +27,7 @@ Architecture:
 Rules:
 - Use TypeScript strictly.
 - Avoid any.
-- Prefer server components.
-- Follow existing GraphQL patterns.
+- Follow existing module patterns.
 - Create Playwright tests for new features.
 - Keep UI responsive.
+- Do not extract new packages without justification.

@@ -135,7 +135,7 @@ start_postgres () {
 setup_database () {
   echo "Running database setup..."
 
-  npm run db:setup
+  pnpm run db:setup
 
   echo ""
 }
@@ -147,7 +147,7 @@ setup_database () {
 start_backend () {
   echo "Starting backend..."
 
-  npm run dev &
+  pnpm --filter @propie/api dev &
 
   BACK_PID=$!
 
@@ -162,16 +162,11 @@ start_backend () {
 start_frontend () {
   echo "Starting frontend..."
 
-  cd web
-
-  pnpm run dev &
+  pnpm --filter @propie/web dev &
 
   FRONT_PID=$!
 
   echo "Frontend PID: $FRONT_PID"
-
-  cd ..
-
   echo ""
 }
 
