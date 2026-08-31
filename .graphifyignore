@@ -3,7 +3,9 @@ node_modules/
 dist/
 *.generated.py
 
-# only index src/, ignore everything else
+# only index apps/api/src/, ignore everything else
 *
-!src/
-!src/**
+!apps/
+!apps/api/
+!apps/api/src/
+!apps/api/src/**

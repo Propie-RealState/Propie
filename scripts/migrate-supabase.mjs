@@ -67,7 +67,7 @@ if (!connectionString) {
 }
 
 // ── Collect SQL files ─────────────────────────────────────────────────────────
-const schemasDir = resolve(__dirname, "../src/database/schemas");
+const schemasDir = resolve(__dirname, "../apps/api/src/database/schemas");
 
 // 000-create-app-user.sql uses psql meta-commands (\if, \warn) and
 // CREATE USER which are not supported in Supabase managed Postgres.

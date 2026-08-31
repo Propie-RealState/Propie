@@ -7,7 +7,9 @@ export default defineConfig({
     environment: "node",
     testTimeout: 30_000,
     hookTimeout: 30_000,
-    exclude: ["**/node_modules/**", "**/dist/**", "e2e/**"],
+    root: "apps/api",
+    include: ["tests/**/*.test.ts", "tests/**/*.spec.ts"],
+    exclude: ["**/node_modules/**", "**/dist/**"],
     env: {
       E2E_CAPTURE_VERIFICATION: "true",
       EMAIL_VERIFICATION_REQUIRED: "true",
@@ -16,10 +18,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
+      "@": path.resolve(__dirname, "apps/api/src"),
       "@propie/registration-validation": path.resolve(
         __dirname,
-        "src/shared/registration",
+        "packages/registration/src",
       ),
     },
   },

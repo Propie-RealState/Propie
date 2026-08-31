@@ -1,7 +1,7 @@
 {
-  "installCommand": "pnpm --dir web install --no-frozen-lockfile",
-  "buildCommand": "pnpm --dir web build",
-  "outputDirectory": "web/dist",
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm --filter @propie/web build",
+  "outputDirectory": "apps/web/dist",
   "framework": "vite",
   "rewrites": [
     {

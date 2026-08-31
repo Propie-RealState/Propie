@@ -8,8 +8,8 @@ const baseURL =
 
 const backendBootCommand =
   process.platform === "win32"
-    ? "pnpm run dev"
-    : "pnpm db:up && pnpm run db:setup && pnpm run dev";
+    ? "pnpm --filter @propie/api dev"
+    : "pnpm db:up && pnpm run db:setup && pnpm --filter @propie/api dev";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -49,7 +49,7 @@ export default defineConfig({
     },
     {
       command:
-        "pnpm -C web exec vite --host 127.0.0.1 --port 5173 --strictPort",
+        "pnpm -C apps/web exec vite --host 127.0.0.1 --port 5173 --strictPort",
       url: "http://127.0.0.1:5173",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

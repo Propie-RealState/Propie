@@ -167,5 +167,5 @@ credentials.json
 # *.ai
 # *.fig
 
-uploads/*
+uploads/
 graphify-out/*

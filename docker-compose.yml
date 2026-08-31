@@ -19,7 +19,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-      - ./src/database/schemas:/docker-entrypoint-initdb.d
+      - ./apps/api/src/database/schemas:/docker-entrypoint-initdb.d
 
     healthcheck:
       test:
